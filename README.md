@@ -33,7 +33,7 @@ Find **real apartments advertised right now** near any school or address. AI sea
 <summary>How to use it</summary>
 
 1. Type your school or an address, or pick a quick chip such as **Northeastern**.
-2. Click **Search real listings** and wait about 30 seconds. Results are kept in your browser for a day; click **Search again** for fresh ones.
+2. Click **Search real listings** and wait 30 to 60 seconds. Results are kept in your browser for a day; click **Search again** for fresh ones.
 3. Choose how you get to campus (Transit, Walk, Bike) and drag the **Max commute** and **All-in budget** sliders.
 4. Each card shows the price per person, the travel time to campus and a link to the **original listing**; the map shows where each one is (the green star is campus).
 
@@ -173,12 +173,12 @@ Free projects pause after 7 days without use. Restore them from the Supabase das
 </details>
 
 <details>
-<summary><b>Step 3: OpenAI</b> — listing search and parser (pay-as-you-go: about 7 cents per search, a cent per pasted listing)</summary>
+<summary><b>Step 3: OpenAI</b> — listing search and parser (pay-as-you-go: 5 to 10 cents per search, a cent per pasted listing)</summary>
 
 1. At [platform.openai.com](https://platform.openai.com), add credit under **Billing** and leave **auto-reload off** so spending can't exceed the balance.
 2. Create a project, then **API keys → Create new secret key** in that project. Put it in `OPENAI_API_KEY`.
 3. The default model is `gpt-5.4-mini`. Set `OPENAI_MODEL` to use another.
-4. Each **Search real listings** click runs GPT with web search (about 25–30k tokens plus a few searches). Results are cached in the browser for a day, so switching back to a school costs nothing.
+4. Each **Search real listings** click runs GPT with web search (about 25–50k tokens plus several web searches). Results are cached in the browser for a day, so switching back to a school costs nothing.
 </details>
 
 <details>

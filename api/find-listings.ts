@@ -36,7 +36,9 @@ const SYSTEM = `You help university students find off-campus housing. Use web se
 Rules:
 - Return only listings you actually found in search results, each with the direct URL of that listing's own page. Never invent a listing, price, address or URL.
 - Prefer pages for one specific unit or building with a price (Zillow, Apartments.com, HotPads, Trulia, Rent.com, Craigslist, Padmapper, Zumper, the school's off-campus housing site). Skip city-wide search pages, news articles and listings that say they are rented.
-- Mix unit types: rooms in shared apartments, studios, 1-, 2- and 3-bedroom units, with a range of prices.
+- Mix sources: at most 4 listings from any one site, and include at least three different sites when you can.
+- Mix unit types and prices: rooms in shared apartments, studios, 1-, 2- and 3-bedroom units, from budget to mid-range.
+- Prefer listings posted in the last few weeks; Craigslist posts expire quickly.
 - Only listings within roughly a 45-minute transit ride of the school.
 - Money is monthly USD. If a figure isn't stated, estimate a typical local value and list that field in estimated_fields.`;
 
@@ -62,7 +64,7 @@ export async function POST(req: Request) {
       model: MODEL,
       instructions: SYSTEM,
       reasoning: { effort: "low" },
-      input: `Find 8 to 12 apartments or rooms for rent near ${school.label}${school.city && !school.label.includes(school.city) ? ` (${school.city})` : ""} that a student could move into this year.`,
+      input: `Find 10 to 14 apartments or rooms for rent near ${school.label}${school.city && !school.label.includes(school.city) ? ` (${school.city})` : ""} that a student could move into this year.`,
       tools: [{ type: "web_search", user_location: { type: "approximate", country: "US" } }],
       include: ["web_search_call.action.sources"],
       text: { format: zodTextFormat(Result, "results") },
@@ -82,12 +84,18 @@ export async function POST(req: Request) {
 
   // Keep listings with a real link we saw, a price, and no duplicate URL.
   const byUrl = new Map<string, WebListingT>();
+  const unverified = new Set<string>();   // link not among the search sources: keep only if it really opens
   for (const l of found) {
     const k = normUrl(l.url);
     if (!k || !/^https?:\/\//i.test(l.url) || l.rent <= 0 || byUrl.has(k)) continue;
-    if (seen.size && !seen.has(k)) continue;
+    if (seen.size && !seen.has(k)) unverified.add(k);
     byUrl.set(k, l);
   }
+
+  // Drop links that no longer work (expired Craigslist posts, removed listings). Sites that block
+  // servers (Zillow answers 403) are kept: the student's browser can still open them.
+  const alive = await Promise.all([...byUrl.entries()].map(async ([k, l]) => (await linkWorks(l.url, unverified.has(k))) ? k : null));
+  for (const k of [...byUrl.keys()]) if (!alive.includes(k)) { console.log(`[find-listings] dead link: ${byUrl.get(k)!.url}`); byUrl.delete(k); }
 
   // Locate each address so it shows on the map and gets a real commute time; drop ones far from the school.
   const near = { lat: school.lat, lng: school.lng };
@@ -98,8 +106,23 @@ export async function POST(req: Request) {
       try { const g = await geocode(addr, near); if (g.found && g.lat != null && g.lng != null) location = { lat: g.lat, lng: g.lng, hood: g.hood, city: g.city }; }
       catch { /* keep it unlocated */ }
     }
-    if (location && kmBetween(near, location) > 40) return null;
+    if (location && kmBetween(near, location) > 40) { console.log(`[find-listings] too far: ${l.url}`); return null; }
     return { listing: l, location };
   }));
   return json({ results: out.filter(Boolean), searchedAt: new Date().toISOString() });
+}
+
+/** strict: the link wasn't in the search results, so it must open successfully to count. */
+async function linkWorks(url: string, strict = false): Promise<boolean> {
+  try {
+    const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(6000),
+      headers: { "user-agent": "Mozilla/5.0 (compatible; StudentNestLinkCheck/1.0)", accept: "text/html" } });
+    if (r.status === 404 || r.status === 410) return false;
+    if (!r.ok) return !strict; // blocked or rate-limited: can't tell, so keep it unless unverified
+    if (/craigslist\.org/i.test(url)) {
+      const html = (await r.text()).slice(0, 200000);
+      if (/This posting has (been deleted|expired)|posting has been flagged for removal/i.test(html)) return false;
+    } else r.body?.cancel();
+    return true;
+  } catch { return !strict; } // timeout or network error
 }

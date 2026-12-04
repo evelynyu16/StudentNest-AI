@@ -123,7 +123,7 @@ export function SearchView({ school, schoolMsg, onSchoolInput, onSchoolCommit, o
 
       <div className="layout">
         <div className="list">
-          <SearchStatus state={real.state} count={real.listings.length} school={school.short} located={located}
+          <SearchStatus state={real.state} count={real.listings.length} hidden={real.listings.filter(l => !list.includes(l)).length} school={school.short} located={located}
             onSearch={needsSignIn ? onSignIn : real.search} needsSignIn={needsSignIn} />
           {list.length ? list.map(l => (
             <ListingCard key={l.id} l={l} mode={f.mode} commute={commute(l)} saved={!!tracker[l.id]} open={!!open[l.id]} highlighted={hl === l.id}
@@ -144,17 +144,17 @@ function ago(iso: string) {
   return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
 }
 
-function SearchStatus({ state, count, school, located, needsSignIn, onSearch }: {
-  state: ReturnType<typeof useRealListings>["state"]; count: number; school: string; located: boolean; needsSignIn: boolean; onSearch: () => void;
+function SearchStatus({ state, count, hidden, school, located, needsSignIn, onSearch }: {
+  state: ReturnType<typeof useRealListings>["state"]; count: number; hidden: number; school: string; located: boolean; needsSignIn: boolean; onSearch: () => void;
 }) {
   if (!located) return <div className="panel search-status"><p>Type a full school name or street address with the city to search real listings.</p></div>;
   if (state.status === "loading") return (
     <div className="panel search-status" role="status"><span className="spinner" aria-hidden="true" />
-      <div><strong>Searching the web for apartments near {school}…</strong><p>Checking Zillow, Apartments.com, Craigslist and other sites. This takes about 30 seconds.</p></div></div>
+      <div><strong>Searching the web for apartments near {school}…</strong><p>Checking Zillow, Apartments.com, Craigslist and other sites. This takes 30 to 60 seconds.</p></div></div>
   );
   if (state.status === "done") return (
     <div className="search-status done">
-      <span>{count ? `${count} real listings found on the web ${ago(state.at!)}.` : `No listings found ${ago(state.at!)}.`} Prices can change, so open the original listing before you contact anyone.</span>
+      <span>{count ? `${count} real listings found on the web ${ago(state.at!)}${hidden ? `; ${hidden} hidden by your filters (often over budget)` : ""}.` : `No listings found ${ago(state.at!)}.`} Prices can change, so open the original listing before you contact anyone.</span>
       <button className="link-btn" onClick={onSearch}>Search again</button>
     </div>
   );
@@ -162,7 +162,7 @@ function SearchStatus({ state, count, school, located, needsSignIn, onSearch }: 
     <div className="panel search-status">
       <div>
         <strong>Find real apartments near {school}</strong>
-        <p>AI searches Zillow, Apartments.com, Craigslist and other sites for places advertised right now, then works out the all-in cost and commute for each. It takes about 30 seconds.</p>
+        <p>AI searches Zillow, Apartments.com, Craigslist and other sites for places advertised right now, then works out the all-in cost and commute for each. It takes 30 to 60 seconds.</p>
         {state.status === "error" && <p className="err">{state.error}</p>}
       </div>
       <button className="btn primary" onClick={onSearch}>{needsSignIn ? "Sign in to search" : state.status === "error" ? "Try again" : "Search real listings"}</button>

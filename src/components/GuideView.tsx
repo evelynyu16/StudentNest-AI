@@ -14,7 +14,7 @@ const FEATURES: Feature[] = [
   { icon: "🔍", title: "Search around your school",
     intro: "Find real apartments advertised right now near any school or address. AI searches Zillow, Apartments.com, Craigslist and other sites, and every price is all-in per person so listings with different fees compare fairly.",
     steps: ["Type your school or an address, or pick a quick chip such as Northeastern.",
-      "Click Search real listings and wait about 30 seconds. Results are kept for a day; click Search again for fresh ones.",
+      "Click Search real listings and wait 30 to 60 seconds. Results are kept for a day; click Search again for fresh ones.",
       "Choose how you get to campus (Transit, Walk, Bike) and drag the Max commute and All-in budget sliders.",
       "Each card shows the price per person, the travel time to campus and a link to the original listing; the map shows where each one is (the green star is campus)."],
     img: search, alt: "Search page with filters, listing cards and map" },
