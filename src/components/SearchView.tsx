@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useCommutes } from "../hooks/useCommutes";
 import { daysApart, fmt, perPerson } from "../lib/format";
 import { kmBetween } from "../lib/geo";
-import { sampleListings } from "../lib/sample";
+import { useRealListings } from "../hooks/useRealListings";
 import { SAMPLE_KEYS, SCHOOLS, type School } from "../lib/schools";
 import { DEFAULT_FILTERS, type Filters, type Listing, type Mode, type Tracker } from "../lib/types";
 import { DatePicker } from "./DatePicker";
@@ -14,20 +14,22 @@ interface Props {
   onPickSchool: (s: School) => void;
   filters: Filters; setFilters: (f: Filters) => void;
   tracker: Tracker; onToggleSave: (l: Listing) => void; onPaste: () => void;
+  needsSignIn: boolean; onSignIn: () => void;
 }
 
-export function SearchView({ school, schoolMsg, onSchoolInput, onSchoolCommit, onPickSchool, filters: f, setFilters, tracker, onToggleSave, onPaste }: Props) {
+export function SearchView({ school, schoolMsg, onSchoolInput, onSchoolCommit, onPickSchool, filters: f, setFilters, tracker, onToggleSave, onPaste, needsSignIn, onSignIn }: Props) {
   const [query, setQuery] = useState(school.known ? school.label : school.name);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [hl, setHl] = useState<string | null>(null);
   useEffect(() => { setQuery(school.known ? school.label : school.name); setOpen({}); setHl(null); }, [school.key, school.label]);
 
   const set = (p: Partial<Filters>) => setFilters({ ...f, ...p });
-  const samples = useMemo(() => sampleListings(school), [school.key, school.label]);
+  const real = useRealListings(school);
+  const located = !(school.lat === 0 && school.lng === 0);
   // The student's own pasted listings near this school join the results.
   const mine = useMemo(() => Object.values(tracker).map(t => t.listing)
     .filter(l => l.origin === "pasted" && kmBetween(l.anchor, school) < 25), [tracker, school]);
-  const all = useMemo(() => [...mine, ...samples], [mine, samples]);
+  const all = useMemo(() => [...mine, ...real.listings], [mine, real.listings]);
   const commute = useCommutes(all, f.mode);
 
   const list = useMemo(() => {
@@ -121,16 +123,49 @@ export function SearchView({ school, schoolMsg, onSchoolInput, onSchoolCommit, o
 
       <div className="layout">
         <div className="list">
+          <SearchStatus state={real.state} count={real.listings.length} school={school.short} located={located}
+            onSearch={needsSignIn ? onSignIn : real.search} needsSignIn={needsSignIn} />
           {list.length ? list.map(l => (
             <ListingCard key={l.id} l={l} mode={f.mode} commute={commute(l)} saved={!!tracker[l.id]} open={!!open[l.id]} highlighted={hl === l.id}
               onSave={() => onToggleSave(l)} onToggle={() => setOpen(o => ({ ...o, [l.id]: !o[l.id] }))} onHover={() => setHl(l.id)} />
-          )) : (
+          )) : all.length ? (
             <div className="empty"><p>No apartments match these filters. Try a higher budget or a longer commute.</p>
               <button className="btn primary" onClick={() => setFilters(DEFAULT_FILTERS)}>Reset filters</button></div>
-          )}
+          ) : null}
         </div>
         <MapView school={school} list={list} all={all} highlighted={hl} onPick={pick} />
       </div>
     </section>
+  );
+}
+
+function ago(iso: string) {
+  const m = Math.round((Date.now() - Date.parse(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
+}
+
+function SearchStatus({ state, count, school, located, needsSignIn, onSearch }: {
+  state: ReturnType<typeof useRealListings>["state"]; count: number; school: string; located: boolean; needsSignIn: boolean; onSearch: () => void;
+}) {
+  if (!located) return <div className="panel search-status"><p>Type a full school name or street address with the city to search real listings.</p></div>;
+  if (state.status === "loading") return (
+    <div className="panel search-status" role="status"><span className="spinner" aria-hidden="true" />
+      <div><strong>Searching the web for apartments near {school}…</strong><p>Checking Zillow, Apartments.com, Craigslist and other sites. This takes about 30 seconds.</p></div></div>
+  );
+  if (state.status === "done") return (
+    <div className="search-status done">
+      <span>{count ? `${count} real listings found on the web ${ago(state.at!)}.` : `No listings found ${ago(state.at!)}.`} Prices can change, so open the original listing before you contact anyone.</span>
+      <button className="link-btn" onClick={onSearch}>Search again</button>
+    </div>
+  );
+  return (
+    <div className="panel search-status">
+      <div>
+        <strong>Find real apartments near {school}</strong>
+        <p>AI searches Zillow, Apartments.com, Craigslist and other sites for places advertised right now, then works out the all-in cost and commute for each. It takes about 30 seconds.</p>
+        {state.status === "error" && <p className="err">{state.error}</p>}
+      </div>
+      <button className="btn primary" onClick={onSearch}>{needsSignIn ? "Sign in to search" : state.status === "error" ? "Try again" : "Search real listings"}</button>
+    </div>
   );
 }

@@ -1,10 +1,8 @@
 import type { Commute } from "../hooks/useCommutes";
 import { availText, bedsText, cap, fmt, MODE_TEXT, monthly, moveInCash, perPerson, typeLabel } from "../lib/format";
 import { directionsUrl, placeUrl, pointUrl } from "../lib/geo";
+import { GENERIC_HOODS } from "../lib/schools";
 import type { Listing, Mode } from "../lib/types";
-
-const SITE: Record<string, string> = { "Zillow": "zillow.com", "Apartments.com": "apartments.com", "Craigslist": "craigslist.org", "Facebook group": "facebook.com" };
-const g = (q: string) => "https://www.google.com/search?q=" + encodeURIComponent(q);
 
 function brokerTip(l: Listing) {
   return l.anchor.st === "MA"
@@ -28,11 +26,15 @@ export function ListingCard({ l, mode, commute, saved, open, highlighted, onSave
     l.holding ? ["Holding deposit", l.holding] : null].filter(Boolean)) as [string, number][];
   const located = !(l.anchor.lat === 0 && l.anchor.lng === 0); // campus wasn't found: map is illustrative
   const has = located && l.lat != null && l.lng != null;
-  const site = SITE[l.source] ? ` site:${SITE[l.source]}` : "";
+  const town = place && l.anchor.st && !place.includes(",") ? `${place}, ${l.anchor.st}` : place;
+  // Old saved sample listings have made-up streets, so point Maps at their neighborhood; real ones at the address.
+  const area = [GENERIC_HOODS.includes(l.hood) ? "" : l.hood, town].filter(Boolean).join(", ");
+  const spot = l.origin !== "sample" && l.street ? [l.street, town].filter(Boolean).join(", ") : area;
+  const campus = l.anchor.label || l.anchor;
   const links: [string, string][] = [
-    [has ? pointUrl({ lat: l.lat!, lng: l.lng! }) : placeUrl(`${where || l.title}, ${place}`), "View on Google Maps"],
-    ...(has ? [[directionsUrl({ lat: l.lat!, lng: l.lng! }, l.anchor, mode), "Route to campus"] as [string, string]] : []),
-    l.url ? [l.url, `Original listing on ${l.source}`] : l.origin === "sample" ? [g(`"${l.street}" ${l.hood} ${place} apartment for rent${site}`), `Original listing on ${l.source}`] : null,
+    [spot ? placeUrl(spot) : has ? pointUrl({ lat: l.lat!, lng: l.lng! }) : placeUrl(`${l.title}, ${place}`), "View on Google Maps"],
+    ...(has ? [[directionsUrl(spot || { lat: l.lat!, lng: l.lng! }, campus, mode), "Route to campus"] as [string, string]] : []),
+    l.url ? [l.url, `Original listing on ${l.source}`] : null,
   ].filter(Boolean) as [string, string][];
   const est = new Set((l.estimated || []).map(s => s.toLowerCase()));
 

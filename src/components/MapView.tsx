@@ -19,8 +19,8 @@ export function MapView(props: Props) {
       {google ? <GoogleMapView {...props} /> : <SchematicMap {...props} />}
       <div className="mapnote">
         {google
-          ? "Green star is campus. Sample listings are generated for the demo; listings you paste are real."
-          : "Rings show distance from campus. Sample listings are generated for the demo. Add a Google Maps key to see the real map."}
+          ? "Green star is campus. Click a price to jump to that listing."
+          : "Rings show distance from campus. Add a Google Maps key to see the real map."}
       </div>
     </div>
   );

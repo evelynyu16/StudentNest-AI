@@ -12,8 +12,11 @@ export const movePerPerson = (l: Listing) => moveInCash(l) / (l.room ? 1 : cap(l
 export const bedsText = (l: Listing) => l.room ? "a private room" : l.beds === 0 ? "a studio" : l.beds + (l.beds === 1 ? " bedroom" : " bedrooms");
 export const typeLabel = (l: Listing) => l.room ? "Private room" : l.beds === 0 ? "Studio" : l.beds + (l.beds === 1 ? " bedroom" : " bedrooms");
 
-export const availText = (a: string) => !a ? "date not stated" :
-  new Date((a.length === 7 ? a + "-01" : a) + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+export const availText = (a: string) => {
+  if (!a) return "date not stated";
+  const d = new Date((a.length === 7 ? a + "-01" : a) + "T00:00:00");
+  return d.getTime() <= Date.now() ? "now" : d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+};
 export const daysApart = (a: string, b: string) => Math.round((new Date(a + "T00:00:00").getTime() - new Date(b + "T00:00:00").getTime()) / 86400000);
 export const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 

@@ -27,14 +27,15 @@ Finding an off-campus apartment is stressful and time-consuming for many univers
 Click a feature to see how to use it and a screenshot.
 
 ### 🔍 Search around your school
-Find apartments near any school or address, filtered by commute, budget, unit type and move-in date. Every price is **all-in per person**, so listings with different fees can be compared fairly.
+Find **real apartments advertised right now** near any school or address. AI searches Zillow, Apartments.com, Craigslist and other sites, and every price is **all-in per person**, so listings with different fees can be compared fairly.
 
 <details>
 <summary>How to use it</summary>
 
 1. Type your school or an address, or pick a quick chip such as **Northeastern**.
-2. Choose how you get to campus (Transit, Walk, Bike) and drag the **Max commute** and **All-in budget** sliders.
-3. Each card shows the price per person and the travel time to campus; the map shows where each listing is (the green star is campus).
+2. Click **Search real listings** and wait about 30 seconds. Results are kept in your browser for a day; click **Search again** for fresh ones.
+3. Choose how you get to campus (Transit, Walk, Bike) and drag the **Max commute** and **All-in budget** sliders.
+4. Each card shows the price per person, the travel time to campus and a link to the **original listing**; the map shows where each one is (the green star is campus).
 
 ![Search page with filters, listing cards and map](docs/screenshots/01-search.jpg)
 </details>
@@ -103,7 +104,7 @@ Scroll down in **Tracker** to **Compare side by side**. The best value in each r
 </details>
 
 ### 🔐 Sign in to keep your list everywhere
-Signing in saves your tracker, notes and pasted listings to your account, so they follow you across devices. AI pasting and real commute times need sign-in.
+Signing in saves your tracker, notes and pasted listings to your account, so they follow you across devices. Searching real listings, AI pasting and real commute times need sign-in.
 
 <details>
 <summary>How to use it</summary>
@@ -146,7 +147,7 @@ Every key is optional. Whatever is missing falls back to a simpler mode:
 | Feature | Needs | Without it |
 |---|---|---|
 | Sign-in, tracker saved across devices | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Tracker is kept in this browser only; no sign-in button |
-| Paste a listing → AI converts it | `OPENAI_API_KEY` (optional `OPENAI_MODEL`) | "Enter details by hand" still works |
+| Real listings search, and Paste a listing → AI converts it | `OPENAI_API_KEY` (optional `OPENAI_MODEL`) | No search results; "Enter details by hand" still works |
 | Real map | `VITE_GOOGLE_MAPS_KEY` (Maps JavaScript API) | Schematic map |
 | Any school/address, real travel times | `GOOGLE_MAPS_SERVER_KEY` (Geocoding API + Routes API) | Built-in list of schools; commute is a distance estimate |
 | "Continue with Google" sign-in | `VITE_ENABLE_GOOGLE_SIGNIN=true` and the Google provider on in Supabase | Email-link sign-in only |
@@ -172,11 +173,12 @@ Free projects pause after 7 days without use. Restore them from the Supabase das
 </details>
 
 <details>
-<summary><b>Step 3: OpenAI</b> — AI listing parser (pay-as-you-go, about a cent per listing)</summary>
+<summary><b>Step 3: OpenAI</b> — listing search and parser (pay-as-you-go: about 7 cents per search, a cent per pasted listing)</summary>
 
 1. At [platform.openai.com](https://platform.openai.com), add credit under **Billing** and leave **auto-reload off** so spending can't exceed the balance.
 2. Create a project, then **API keys → Create new secret key** in that project. Put it in `OPENAI_API_KEY`.
 3. The default model is `gpt-5.4-mini`. Set `OPENAI_MODEL` to use another.
+4. Each **Search real listings** click runs GPT with web search (about 25–30k tokens plus a few searches). Results are cached in the browser for a day, so switching back to a school costs nothing.
 </details>
 
 <details>
@@ -215,12 +217,14 @@ When Supabase is configured, the `/api` endpoints accept only signed-in users, s
 <details>
 <summary>Code structure</summary>
 
-- `src/lib/`: cost math, sample listings, scoring for the recommendation, API and Supabase clients
+- `src/lib/`: cost math, scoring for the recommendation, API and Supabase clients
 - `src/components/`: Search (filters, cards, map), Tracker (stages, recommendation, side-by-side compare), Paste dialog, Sign-in dialog
 - `src/hooks/useTracker.ts`: tracker and priorities, stored locally or in Supabase. Anything saved before sign-in moves into the account on first sign-in
 - `src/hooks/useTheme.ts`: light/dark mode, remembered in the browser
 - `api/parse-listing.ts`: sends pasted text, screenshots or a link to OpenAI GPT (structured output). Returns rent, fees, deposits, move-in date, scam warning signs and questions to ask. The student checks and edits every field before saving
+- `api/find-listings.ts`: GPT with web search finds rentals advertised now near the school. Only listings whose link appeared in the search results are kept, and each address is located with Google so it gets a map pin and a commute time
+- `src/hooks/useRealListings.ts`: runs the search when the student asks and keeps the results in the browser for a day
 - `api/geocode.ts`, `api/commute.ts`: Google Geocoding and Routes API (transit times for a weekday morning)
 
-Sample listings around each school are generated for the demo. Listings students paste are real.
+All listings are real: found on the web by the search, or pasted by the student. Prices and availability can change, so each card links to the original listing.
 </details>
