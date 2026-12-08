@@ -35,7 +35,7 @@ Find **real apartments advertised right now** near any school or address. AI sea
 1. Type your school or an address, or pick a quick chip such as **Northeastern**.
 2. Click **Search real listings** and wait 30 to 60 seconds. Results are kept in your browser for a day; click **Search again** for fresh ones.
 3. Choose how you get to campus (Transit, Walk, Bike) and drag the **Max commute** and **All-in budget** sliders.
-4. Each card shows the price per person, the travel time to campus and a link to the **original listing**; the map shows where each one is (the green star is campus).
+4. Each card shows a **photo**, the price per person, the travel time to campus and links to the map, the route and the **original listing**; the map shows where each one is (the green star is campus).
 
 ![Search page with filters, listing cards and map](docs/screenshots/01-search.jpg)
 </details>
@@ -47,7 +47,7 @@ Rent is only part of the cost. StudentNest adds up the cash you need on move-in 
 <summary>How to use it</summary>
 
 1. Click **Cost details** on a listing card.
-2. See the first month, last month, security deposit, broker and application fees, and the total cash needed to move in.
+2. See how the monthly price is made up (rent, utilities, fees), then the first month, last month, security deposit, broker and application fees, and the total cash needed to move in.
 3. Click **Save to tracker** to keep the listing.
 
 ![Cost details expanded on a listing card](docs/screenshots/02-cost-details.jpg)
@@ -168,7 +168,7 @@ Restart `npm run dev` after editing `.env.local`.
 There is one command for both. `npm run dev` starts Vite, which serves:
 
 - **Frontend:** the React app in `src/`, at http://localhost:5173.
-- **Backend:** the server functions in `api/` (`find-listings`, `parse-listing`, `geocode`, `commute`), at http://localhost:5173/api/…. A small plugin in `vite.config.ts` runs them locally. On Vercel the same files run as serverless functions.
+- **Backend:** the server functions in `api/` (`find-listings`, `parse-listing`, `geocode`, `commute`, `street-photo`), at http://localhost:5173/api/…. A small plugin in `vite.config.ts` runs them locally. On Vercel the same files run as serverless functions.
 - **Database:** Supabase (hosted PostgreSQL), only when its keys are set. The tables come from [`supabase/schema.sql`](supabase/schema.sql).
 
 Other commands:
@@ -221,6 +221,7 @@ Every key is optional. Whatever is missing falls back to a simpler mode:
 | Real listings search anywhere, and Paste a listing → AI converts it | `OPENAI_API_KEY` (optional `OPENAI_MODEL`) | Demo mode: saved real search for Northeastern; "Enter details by hand" still works |
 | Real map | `VITE_GOOGLE_MAPS_KEY` (Maps JavaScript API) | Schematic map |
 | Any school/address, real travel times | `GOOGLE_MAPS_SERVER_KEY` (Geocoding API + Routes API) | Built-in list of schools; commute is a distance estimate |
+| Building photos for listings whose site hides its photos (optional) | `GOOGLE_MAPS_SERVER_KEY` with **Street View Static API** enabled | Those cards show "No photo"; listings that share their own photo still show it |
 | "Continue with Google" sign-in | `VITE_ENABLE_GOOGLE_SIGNIN=true` and the Google provider on in Supabase | Email-link sign-in only |
 
 Never commit `.env.local` or share the server keys over chat.
@@ -256,10 +257,10 @@ Free projects pause after 7 days without use. Restore them from the Supabase das
 <summary><b>Step 4: Google Maps</b> — map, address search, commute times (free monthly usage)</summary>
 
 1. In [Google Cloud Console](https://console.cloud.google.com), create a project and link a billing account.
-2. **APIs & Services → Library**: enable **Maps JavaScript API**, **Geocoding API** and **Routes API** (not "Route Optimization API").
+2. **APIs & Services → Library**: enable **Maps JavaScript API**, **Geocoding API** and **Routes API** (not "Route Optimization API"). Optional: **Street View Static API** for building photos on cards whose site hides its photos.
 3. **Credentials → Create credentials → API key**, twice:
    - **Browser key** → `VITE_GOOGLE_MAPS_KEY`. Application restriction **Websites**: `http://localhost:5173/*` and `https://<your-app>.vercel.app/*`. API restriction: **Maps JavaScript API** only.
-   - **Server key** → `GOOGLE_MAPS_SERVER_KEY`. Application restriction **None** (Vercel has no fixed IP). API restriction: **Geocoding API** and **Routes API** only.
+   - **Server key** → `GOOGLE_MAPS_SERVER_KEY`. Application restriction **None** (Vercel has no fixed IP). API restriction: **Geocoding API** and **Routes API** only (add **Street View Static API** if you enabled it).
 4. Protect against surprise bills:
    - **Billing → Budgets & alerts**: a $5 monthly budget alert.
    - **Google Maps Platform → Quotas**: Geocoding API "v3 requests per day" = 500; Routes API "ComputeRouteMatrix per-element quota per day" = 1,000.
@@ -293,10 +294,11 @@ When Supabase is configured, the `/api` endpoints accept only signed-in users, s
 - `src/hooks/useTracker.ts`: tracker and priorities, stored locally or in Supabase. Anything saved before sign-in moves into the account on first sign-in
 - `src/hooks/useTheme.ts`: light/dark mode, remembered in the browser
 - `api/parse-listing.ts`: sends pasted text, screenshots or a link to OpenAI GPT (structured output). Returns rent, fees, deposits, move-in date, scam warning signs and questions to ask. The student checks and edits every field before saving
-- `api/find-listings.ts`: GPT with web search finds rentals advertised now near the school. Only listings whose link appeared in the search results are kept, and each address is located with Google so it gets a map pin and a commute time
+- `api/find-listings.ts`: GPT with web search finds rentals advertised now near the school. Dead links are dropped, and each address is located with Google so it gets a map pin and a commute time. The card photo is the listing's own (its preview image) when the site allows it
 - `api/_demo/northeastern.ts`: the saved real search used in demo mode (no OpenAI key)
 - `src/hooks/useRealListings.ts`: runs the search when the student asks and keeps the results in the browser for a day
 - `api/geocode.ts`, `api/commute.ts`: Google Geocoding and Routes API (transit times for a weekday morning)
+- `api/_lib/places.ts`, `api/street-photo.ts`: the Street View photo used when a listing's site hides its own photos (only if that API is enabled)
 
 All listings are real: found on the web by the search, or pasted by the student. Prices and availability can change, so each card links to the original listing.
 </details>
