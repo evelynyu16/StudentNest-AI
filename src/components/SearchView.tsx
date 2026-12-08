@@ -121,10 +121,11 @@ export function SearchView({ school, schoolMsg, onSchoolInput, onSchoolCommit, o
         </label>
       </div>
 
+      {/* Above the map and list, so on phones the main action isn't pushed below the map. */}
+      <SearchStatus state={real.state} count={real.listings.length} hidden={real.listings.filter(l => !list.includes(l)).length} school={school.short} located={located}
+        onSearch={needsSignIn ? onSignIn : real.search} needsSignIn={needsSignIn} />
       <div className="layout">
         <div className="list">
-          <SearchStatus state={real.state} count={real.listings.length} hidden={real.listings.filter(l => !list.includes(l)).length} school={school.short} located={located}
-            onSearch={needsSignIn ? onSignIn : real.search} needsSignIn={needsSignIn} />
           {list.length ? list.map(l => (
             <ListingCard key={l.id} l={l} mode={f.mode} commute={commute(l)} saved={!!tracker[l.id]} open={!!open[l.id]} highlighted={hl === l.id}
               onSave={() => onToggleSave(l)} onToggle={() => setOpen(o => ({ ...o, [l.id]: !o[l.id] }))} onHover={() => setHl(l.id)} />

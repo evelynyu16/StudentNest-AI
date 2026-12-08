@@ -9,7 +9,7 @@ import { setTheme, useTheme } from "./hooks/useTheme";
 import { geocodeApi } from "./lib/api";
 import { hash } from "./lib/format";
 import { findSchool, GENERIC_HOODS, SCHOOLS, type School } from "./lib/schools";
-import { DEFAULT_FILTERS, type Filters, type Listing } from "./lib/types";
+import { DEFAULT_FILTERS, type Filters, type Listing, type TrackerItem } from "./lib/types";
 import { useTracker } from "./hooks/useTracker";
 
 const illustrative = (v: string): School => ({ known: false, key: "u" + hash(v), name: v, label: v, short: v.slice(0, 25), city: "", st: "", idx: 0.85, hoods: GENERIC_HOODS, places: [], lat: 0, lng: 0, alias: [] });
@@ -31,6 +31,8 @@ export function App() {
   const [pasteOpen, setPasteOpen] = useState(false);
   const [authOpen, setAuthOpen] = useState<false | string>(false);
   const pending = useRef("");
+  const [undo, setUndo] = useState<TrackerItem | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     const on = () => { setView(viewFromHash()); scrollTo(0, 0); };
@@ -62,12 +64,16 @@ export function App() {
     } finally { if (pending.current === v) pending.current = ""; }
   };
 
-  const toggleSave = (l: Listing) => {
-    if (t.tracker[l.id]) {
-      if (l.origin === "pasted" && !confirm("Remove this pasted listing? It will be deleted.")) return;
-      t.remove(l.id);
-    } else t.save(l);
+  // Remove right away, then offer Undo for 8 seconds instead of asking to confirm.
+  const removeSaved = (id: string) => {
+    const item = t.tracker[id]; if (!item) return;
+    t.remove(id);
+    setUndo(item);
+    clearTimeout(undoTimer.current);
+    undoTimer.current = setTimeout(() => setUndo(null), 8000);
   };
+  const undoRemove = () => { if (undo) t.restore(undo); setUndo(null); clearTimeout(undoTimer.current); };
+  const toggleSave = (l: Listing) => { if (t.tracker[l.id]) removeSaved(l.id); else t.save(l); };
   const openPaste = () => setPasteOpen(true);
   const count = Object.keys(t.tracker).length;
 
@@ -111,7 +117,7 @@ export function App() {
             <div className="summary"><h1>Your tracker</h1>
               <p>Move each apartment along as you hear back, then compare them side by side.{!user && authEnabled ? " Sign in to keep this list on all your devices." : ""}</p></div>
             {t.loading ? <div className="empty"><p>Loading your saved apartments…</p></div> :
-              <TrackerView tracker={t.tracker} prio={t.prio} mode={filters.mode} setStatus={t.setStatus} setNote={t.setNote} remove={t.remove} setPriority={t.setPriority} onPaste={openPaste} />}
+              <TrackerView tracker={t.tracker} prio={t.prio} mode={filters.mode} setStatus={t.setStatus} setNote={t.setNote} remove={removeSaved} setPriority={t.setPriority} onPaste={openPaste} />}
           </section>
         )}
       </main>
@@ -119,6 +125,12 @@ export function App() {
       <PasteDialog open={pasteOpen} onClose={() => setPasteOpen(false)} school={school} needsSignIn={authEnabled && !user}
         onSignIn={() => setAuthOpen("Sign in to paste listings and keep them saved.")}
         onSave={l => { t.save(l); location.hash = "#tracker"; }} />
+      {undo && (
+        <div className="toast" role="status">
+          <span>Removed “{undo.listing.title}”{undo.note ? " and its note" : ""}.</span>
+          <button className="link-btn" onClick={undoRemove}>Undo</button>
+        </div>
+      )}
       {authEnabled && <AuthDialog open={authOpen !== false} onClose={() => setAuthOpen(false)} reason={authOpen || undefined} />}
     </>
   );

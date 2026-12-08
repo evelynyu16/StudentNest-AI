@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
-import { DEFAULT_PRIORITIES, type Listing, type Priorities, type Status, type Tracker } from "../lib/types";
+import { DEFAULT_PRIORITIES, type Listing, type Priorities, type Status, type Tracker, type TrackerItem } from "../lib/types";
 
 const LS_TRACKER = "studentnest-tracker-v3";
 const LS_PRIO = "studentnest-priorities";
@@ -69,6 +69,12 @@ export function useTracker(user: User | null) {
     if (supabase && user) report((await supabase.from("tracker_items").delete().eq("user_id", user.id).eq("listing_id", id)).error);
   }, [user]);
 
+  /** Put back an item exactly as it was (used by Undo after Remove). */
+  const restore = useCallback(async (item: TrackerItem) => {
+    setTracker(t => ({ ...t, [item.listing.id]: item }));
+    if (supabase && user) report((await supabase.from("tracker_items").upsert({ user_id: user.id, listing_id: item.listing.id, status: item.status, note: item.note, listing: item.listing })).error);
+  }, [user]);
+
   const setStatus = useCallback(async (id: string, status: Status) => {
     setTracker(t => t[id] ? { ...t, [id]: { ...t[id], status } } : t);
     if (supabase && user) report((await supabase.from("tracker_items").update({ status, updated_at: new Date().toISOString() }).eq("user_id", user.id).eq("listing_id", id)).error);
@@ -90,5 +96,5 @@ export function useTracker(user: User | null) {
     if (supabase && user) report((await supabase.from("profiles").upsert({ user_id: user.id, priorities: next, updated_at: new Date().toISOString() })).error);
   }, [user]);
 
-  return { tracker, prio, save, remove, setStatus, setNote, setPriority, syncError, loading, cloud };
+  return { tracker, prio, save, remove, restore, setStatus, setNote, setPriority, syncError, loading, cloud };
 }
