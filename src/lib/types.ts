@@ -37,6 +37,9 @@ export interface Listing {
   estimated?: string[]; // fields the AI had to estimate rather than read from the post
   questions?: string[]; // things to ask the landlord before paying
   createdAt?: string;
+  /** Web listings: a picture for the card and, for apartment buildings, the Google Maps rating */
+  photo?: { url: string; credit: string };
+  rating?: { stars: number; count: number; name: string; url: string };
 }
 
 export interface TrackerItem { status: Status; note: string; listing: Listing }

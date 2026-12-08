@@ -1,6 +1,7 @@
 // A real search for listings near Northeastern University, saved on Dec 7, 2026 (GPT web search,
 // 11 listings from Zillow, Apartments.com and Craigslist). Used only when the server has no
 // OPENAI_API_KEY, so the app can be tried without any keys. Prices and availability may have changed.
+// Photos are the listings' own (Craigslist); Google photos and ratings are not stored here.
 export const DEMO = {
  "searchedAt": "2026-12-07T19:00:00.000Z",
  "school": "Northeastern University, Boston, MA",
@@ -292,6 +293,10 @@ export const DEMO = {
     "lng": -71.0923139,
     "hood": "Fenway–Kenmore",
     "city": "Boston, MA"
+   },
+   "photo": {
+    "url": "https://images.craigslist.org/00h0h_30RAUjKGGpi_0co0gw_600x450.jpg",
+    "credit": "Photo from Craigslist"
    }
   },
   {
@@ -326,6 +331,10 @@ export const DEMO = {
     "lng": -71.1059676,
     "hood": "Mission Hill",
     "city": "Boston, MA"
+   },
+   "photo": {
+    "url": "https://images.craigslist.org/00T0T_c025xOEAwHU_0fu0kE_600x450.jpg",
+    "credit": "Photo from Craigslist"
    }
   },
   {
