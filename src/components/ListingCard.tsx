@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Commute } from "../hooks/useCommutes";
 import { availText, bedsText, cap, fmt, MODE_TEXT, monthly, moveInCash, perPerson, typeLabel } from "../lib/format";
 import { directionsUrl, placeUrl, pointUrl } from "../lib/geo";
@@ -40,36 +41,42 @@ export function ListingCard({ l, mode, commute, saved, open, highlighted, onSave
 
   return (
     <article className={"card" + (highlighted ? " hl" : "")} id={"card-" + l.id} onMouseEnter={onHover}>
-      <div className="card-head">
-        <div>
-          {l.origin === "pasted" && <span className="badge">Pasted by you</span>}
-          <h2>{l.title}</h2>
-          <div className="where">{where || "Address not stated"}. Available {availText(l.avail)}</div>
+      <div className="card-top">
+        <Thumb l={l} />
+        <div className="card-main">
+          <div className="card-head">
+            <div>
+              {l.origin === "pasted" && <span className="badge">Pasted by you</span>}
+              <h2>{l.title}</h2>
+              {l.rating && <Stars r={l.rating} />}
+              <div className="where">{where || "Address not stated"}{l.avail ? ` · Available ${availText(l.avail)}` : ""}</div>
+            </div>
+            <div className="price"><em className="utype">{typeLabel(l)}</em><strong>{fmt(pp)}</strong><span>per person / mo</span></div>
+          </div>
+          <div className="bar" aria-hidden="true" title={listed}>
+            <i style={{ width: `${l.rent / m * 100}%`, background: "var(--seg-rent)" }} />
+            <i style={{ width: `${l.util / m * 100}%`, background: "var(--seg-util)" }} />
+            <i style={{ width: `${l.fees / m * 100}%`, background: "var(--seg-fee)" }} />
+          </div>
+          <div className="commute">
+            {commute
+              ? <span><strong>{commute.min} min</strong> {MODE_TEXT[mode]} to {l.anchor.short}{!commute.real && <span className="muted"> (estimate)</span>}</span>
+              : <span className="muted">No address in the post, so no commute time.</span>}
+          </div>
         </div>
-        <div className="price"><em className="utype">{typeLabel(l)}</em><strong>{fmt(pp)}</strong><span>per person / month{n > 1 ? " (1 per bedroom)" : ""}</span></div>
-      </div>
-      <div className="bar" aria-hidden="true">
-        <i style={{ width: `${l.rent / m * 100}%`, background: "var(--seg-rent)" }} />
-        <i style={{ width: `${l.util / m * 100}%`, background: "var(--seg-util)" }} />
-        <i style={{ width: `${l.fees / m * 100}%`, background: "var(--seg-fee)" }} />
-      </div>
-      <div className="legend">{listed}{est.has("utilities") ? " (utilities estimated)" : ""}</div>
-      <div className="commute">
-        {commute
-          ? <span><strong>{commute.min} min</strong> {MODE_TEXT[mode]} to {l.anchor.short}{!commute.real && <span className="muted"> (estimate)</span>}</span>
-          : <span className="muted">No address in the post, so the commute can’t be calculated.</span>}
       </div>
       {l.flags.length > 0 && (
         <div className="flag" role="note"><strong>Possible rental scam: don’t send money yet</strong>
           <ul>{l.flags.map(f => <li key={f}>{f}</li>)}</ul></div>
       )}
-      <div className="links">{links.map(([h, t]) => <a key={t} href={h} target="_blank" rel="noopener">{t} ↗</a>)}</div>
       <div className="actions">
-        <button className={"btn " + (saved ? "saved" : "primary")} onClick={onSave}>{saved ? "✓ Saved to tracker" : "Save to tracker"}</button>
+        <button className={"btn " + (saved ? "saved" : "primary")} onClick={onSave}>{saved ? "✓ Saved" : "Save to tracker"}</button>
         <button className="btn" onClick={onToggle} aria-expanded={open}>{open ? "Hide details" : "Cost details"}</button>
+        <span className="links">{links.map(([h, t]) => <a key={t} href={h} target="_blank" rel="noopener">{t.replace("View on Google Maps", "Map").replace("Route to campus", "Route").replace(/^Original listing on /, "")} ↗</a>)}</span>
       </div>
       {open && (
         <div className="details">
+          <div className="legend">{listed}{n > 1 ? `, split ${n} ways (one person per bedroom)` : ""}{est.has("utilities") ? ". Utilities are estimated" : ""}.</div>
           <dl>
             {rows.map(([k, v]) => <FragmentRow key={k} k={k} v={v} />)}
             <dt className="total">Cash needed to move in</dt><dd className="total">{fmt(cash)}{n > 1 ? ` (${fmt(cash / n)} each)` : ""}</dd>
@@ -83,6 +90,32 @@ export function ListingCard({ l, mode, commute, saved, open, highlighted, onSave
       )}
     </article>
   );
+}
+
+/** The listing's photo, or a plain tile when there is none (or it fails to load). */
+function Thumb({ l }: { l: Listing }) {
+  const [broken, setBroken] = useState(false);
+  if (!l.photo || broken) return (
+    <div className="thumb none" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor" /></svg>
+      <span>No photo</span>
+    </div>
+  );
+  return (
+    <figure className="thumb">
+      <img src={l.photo.url} alt={`Photo of ${l.title}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
+      <figcaption>{l.photo.credit}</figcaption>
+    </figure>
+  );
+}
+
+function Stars({ r }: { r: NonNullable<Listing["rating"]> }) {
+  const label = `${r.stars.toFixed(1)} out of 5 stars from ${r.count} Google reviews${r.name ? ` of ${r.name}` : ""}`;
+  const body = <><span className="stars-icons" style={{ "--fill": `${(r.stars / 5) * 100}%` } as React.CSSProperties} aria-hidden="true">★★★★★</span>
+    <strong>{r.stars.toFixed(1)}</strong> <span className="muted">({r.count.toLocaleString()} Google reviews)</span></>;
+  return r.url
+    ? <a className="stars" href={r.url} target="_blank" rel="noopener" aria-label={label} title={label}>{body}</a>
+    : <span className="stars" aria-label={label} title={label}>{body}</span>;
 }
 
 function FragmentRow({ k, v }: { k: string; v: number }) {

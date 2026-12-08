@@ -6,6 +6,7 @@ import { z } from "zod";
 import { json, readJson, requireUser } from "./_lib/http.js";
 import { geocode } from "./geocode.js";
 import { DEMO } from "./_demo/northeastern.js";
+import { buildingInfo, streetViewPhoto, type Photo } from "./_lib/places.js";
 
 const WebListing = z.object({
   title: z.string().describe("short descriptive title under 60 characters"),
@@ -100,8 +101,13 @@ export async function POST(req: Request) {
 
   // Drop links that no longer work (expired Craigslist posts, removed listings). Sites that block
   // servers (Zillow answers 403) are kept: the student's browser can still open them.
-  const alive = await Promise.all([...byUrl.entries()].map(async ([k, l]) => (await linkWorks(l.url, unverified.has(k))) ? k : null));
-  for (const k of [...byUrl.keys()]) if (!alive.includes(k)) { console.log(`[find-listings] dead link: ${byUrl.get(k)!.url}`); byUrl.delete(k); }
+  // The same request picks up the listing's own photo (its og:image) when the site lets servers in.
+  const images = new Map<string, string>();
+  await Promise.all([...byUrl.entries()].map(async ([k, l]) => {
+    const r = await linkWorks(l.url, unverified.has(k));
+    if (!r.ok) { console.log(`[find-listings] dead link: ${l.url}`); byUrl.delete(k); }
+    else if (r.image) images.set(k, r.image);
+  }));
 
   // Locate each address so it shows on the map and gets a real commute time; drop ones far from the school.
   const near = { lat: school.lat, lng: school.lng };
@@ -113,22 +119,34 @@ export async function POST(req: Request) {
       catch { /* keep it unlocated */ }
     }
     if (location && kmBetween(near, location) > 40) { console.log(`[find-listings] too far: ${l.url}`); return null; }
-    return { listing: l, location };
+    // A picture for the card: the listing's own photo, else the building on Google Maps, else Street View.
+    // Apartment buildings on Google Maps also bring their star rating.
+    const building = location && l.street_address ? await buildingInfo(addr, location) : {};
+    const own = images.get(normUrl(l.url));
+    const photo: Photo | undefined = own ? { url: own, credit: `Photo from ${l.source}` }
+      : building.photo || (location && l.street_address ? await streetViewPhoto(location) : undefined);
+    return { listing: l, location, photo, rating: building.rating };
   }));
   return json({ results: out.filter(Boolean), searchedAt: new Date().toISOString() });
 }
 
-/** strict: the link wasn't in the search results, so it must open successfully to count. */
-async function linkWorks(url: string, strict = false): Promise<boolean> {
+/** strict: the link wasn't in the search results, so it must open successfully to count.
+ *  When the page opens, also returns its preview photo (og:image), if it has one. */
+async function linkWorks(url: string, strict = false): Promise<{ ok: boolean; image?: string }> {
   try {
     const r = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(6000),
       headers: { "user-agent": "Mozilla/5.0 (compatible; StudentNestLinkCheck/1.0)", accept: "text/html" } });
-    if (r.status === 404 || r.status === 410) return false;
-    if (!r.ok) return !strict; // blocked or rate-limited: can't tell, so keep it unless unverified
-    if (/craigslist\.org/i.test(url)) {
-      const html = (await r.text()).slice(0, 200000);
-      if (/This posting has (been deleted|expired)|posting has been flagged for removal/i.test(html)) return false;
-    } else r.body?.cancel();
-    return true;
-  } catch { return !strict; } // timeout or network error
+    if (r.status === 404 || r.status === 410) return { ok: false };
+    if (!r.ok) { r.body?.cancel(); return { ok: !strict }; } // blocked or rate-limited: can't tell, so keep it unless unverified
+    const html = (await r.text()).slice(0, 300000);
+    if (/craigslist\.org/i.test(url) && /This posting has (been deleted|expired)|posting has been flagged for removal/i.test(html)) return { ok: false };
+    return { ok: true, image: ogImage(html, r.url || url) };
+  } catch { return { ok: !strict }; } // timeout or network error
+}
+
+function ogImage(html: string, base: string): string | undefined {
+  const tag = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["'][^>]*>/i)?.[0];
+  const v = tag?.match(/content=["']([^"']+)["']/i)?.[1]?.replace(/&amp;/g, "&");
+  if (!v) return undefined;
+  try { const u = new URL(v, base); return u.protocol === "https:" && !/logo|placeholder|default/i.test(u.pathname) ? u.href : undefined; } catch { return undefined; }
 }

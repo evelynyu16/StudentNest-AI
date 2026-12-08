@@ -10,9 +10,11 @@ export interface WebResult {
     broker_fee: number; application_fee: number; available_date: string; lease: string; estimated_fields: string[]; scam_signs: string[];
   };
   location: { lat: number; lng: number; hood?: string; city?: string } | null;
+  photo?: { url: string; credit: string };
+  rating?: { stars: number; count: number; name: string; url: string };
 }
 
-export function listingFromWeb({ listing: p, location: loc }: WebResult, anchor: Anchor): Listing {
+export function listingFromWeb({ listing: p, location: loc, photo, rating }: WebResult, anchor: Anchor): Listing {
   const room = p.unit_type === "room";
   const n = (v: number) => Math.max(0, Math.round(Number(v) || 0));
   return {
@@ -29,5 +31,6 @@ export function listingFromWeb({ listing: p, location: loc }: WebResult, anchor:
     lease: p.lease || "Not stated", source: p.source || "Web", url: p.url,
     flags: p.scam_signs || [], note: "Found by AI web search. Open the original listing to confirm the price and that it’s still available.",
     anchor, estimated: p.estimated_fields || [],
+    photo, rating,
   };
 }
