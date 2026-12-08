@@ -5,6 +5,7 @@ import { zodTextFormat } from "openai/helpers/zod";
 import { z } from "zod";
 import { json, readJson, requireUser } from "./_lib/http.js";
 import { geocode } from "./geocode.js";
+import { DEMO } from "./_demo/northeastern.js";
 
 const WebListing = z.object({
   title: z.string().describe("short descriptive title under 60 characters"),
@@ -51,10 +52,15 @@ const normUrl = (u: string) => { try { const x = new URL(u); return (x.hostname.
 
 export async function POST(req: Request) {
   const auth = await requireUser(req); if (!auth.ok) return auth.res;
-  if (!process.env.OPENAI_API_KEY) return json({ error: "Listing search isn't configured on this server (OPENAI_API_KEY is missing)." }, 503);
   const school = (await readJson<Body>(req))?.school;
   if (!school?.label || typeof school.lat !== "number" || typeof school.lng !== "number" || school.label.length > 200)
     return json({ error: "Pick a school or address first." }, 400);
+
+  // Demo mode: without an OpenAI key, serve a saved real search so the app works with no keys at all.
+  if (!process.env.OPENAI_API_KEY) {
+    if (kmBetween({ lat: 42.3398, lng: -71.0892 }, school) < 3) return json({ results: DEMO.results, searchedAt: DEMO.searchedAt, demo: true });
+    return json({ error: "Demo mode (no OpenAI key on this server) only has saved results for Northeastern. Pick Northeastern, or add OPENAI_API_KEY to search anywhere." }, 503);
+  }
 
   const client = new OpenAI();
   let found: WebListingT[] = [];

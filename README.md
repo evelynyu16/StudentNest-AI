@@ -129,15 +129,86 @@ Click the moon (or sun) button in the top right.
 
 ---
 
-## Setting up your own copy
+## Run it yourself
 
-The prototype is a React + TypeScript app (Vite) with three server functions in `api/`. It uses four services; each has a free tier or costs a few cents for this project. Click a step to expand it.
+The fastest way to try StudentNest is the **live demo** above. To run it on your own computer, follow these steps. **No accounts or API keys are needed** to run it.
 
-<details>
-<summary><b>Step 1: Run it locally</b></summary>
+### Requirements
+
+- [Node.js](https://nodejs.org) **20.19 or newer** (22 LTS recommended). Check with `node -v`.
+- npm 10 or newer (comes with Node).
+- Git, and a modern browser (Chrome, Safari, Firefox or Edge).
+
+### Quick start (no keys)
 
 ```bash
+git clone https://github.com/evelynyu16/StudentNest-AI.git
+cd StudentNest-AI
 npm install
+npm run dev
+```
+
+Open **http://localhost:5173**. With no keys the app runs in **demo mode**:
+
+- **Search:** pick **Northeastern** and click **Search real listings**. You get a saved real search (11 listings from Zillow, Apartments.com and Craigslist, found by the AI search on Dec 7, 2026), each with its original link. The page says it is in demo mode.
+- **Map and commute:** a schematic map, and commute times estimated from distance.
+- **Paste a listing:** **Enter details by hand** works. **Convert with AI** needs an OpenAI key.
+- **Tracker, recommendation, compare, dark mode, Guide page:** everything works. The tracker is saved in your browser, so there is no sign-in button.
+
+To turn on the real services (AI search anywhere, the Google map, real commute times, sign-in), copy the template and fill in keys as described in Steps 1–5 below:
+
+```bash
+cp .env.example .env.local
+```
+
+Restart `npm run dev` after editing `.env.local`.
+
+### How the frontend and backend run
+
+There is one command for both. `npm run dev` starts Vite, which serves:
+
+- **Frontend:** the React app in `src/`, at http://localhost:5173.
+- **Backend:** the server functions in `api/` (`find-listings`, `parse-listing`, `geocode`, `commute`), at http://localhost:5173/api/…. A small plugin in `vite.config.ts` runs them locally. On Vercel the same files run as serverless functions.
+- **Database:** Supabase (hosted PostgreSQL), only when its keys are set. The tables come from [`supabase/schema.sql`](supabase/schema.sql).
+
+Other commands:
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Frontend + backend for development, with hot reload |
+| `npm run typecheck` | TypeScript check |
+| `npm run build` | Production build of the frontend into `dist/` |
+| `npm run preview` | Serves the built frontend only (no `/api`). Use `npm run dev` or Vercel for the full app |
+
+### Dependencies
+
+Installed by `npm install` from `package.json` (exact versions are pinned in `package-lock.json`):
+
+| Package | Used for |
+|---|---|
+| `react`, `react-dom` | User interface |
+| `vite`, `@vitejs/plugin-react`, `typescript`, `@types/*` | Dev server, build and type checking |
+| `openai`, `zod` | AI listing search and pasted-listing parser (structured output) |
+| `@supabase/supabase-js` | Email sign-in and the saved tracker |
+| `@vis.gl/react-google-maps` | Google map |
+
+External services (all optional, see Steps 1–5): Supabase, OpenAI API, Google Maps Platform, Vercel.
+
+### Test / demo accounts
+
+- **Locally with no keys:** no account needed. Sign-in is turned off and everything is saved in the browser.
+- **Live demo:** there are no shared passwords. Click **Sign in**, enter any email address, and open the sign-in link we email you (check spam). Signing in is needed only for the AI search, AI pasting and real commute times.
+
+---
+
+## Adding the real services (optional)
+
+Each service has a free tier or costs a few cents for this project. Click a step to expand it.
+
+<details>
+<summary><b>Step 1: Environment variables</b></summary>
+
+```bash
 cp .env.example .env.local   # fill in the keys you have
 npm run dev                  # http://localhost:5173
 ```
@@ -147,7 +218,7 @@ Every key is optional. Whatever is missing falls back to a simpler mode:
 | Feature | Needs | Without it |
 |---|---|---|
 | Sign-in, tracker saved across devices | `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` | Tracker is kept in this browser only; no sign-in button |
-| Real listings search, and Paste a listing → AI converts it | `OPENAI_API_KEY` (optional `OPENAI_MODEL`) | No search results; "Enter details by hand" still works |
+| Real listings search anywhere, and Paste a listing → AI converts it | `OPENAI_API_KEY` (optional `OPENAI_MODEL`) | Demo mode: saved real search for Northeastern; "Enter details by hand" still works |
 | Real map | `VITE_GOOGLE_MAPS_KEY` (Maps JavaScript API) | Schematic map |
 | Any school/address, real travel times | `GOOGLE_MAPS_SERVER_KEY` (Geocoding API + Routes API) | Built-in list of schools; commute is a distance estimate |
 | "Continue with Google" sign-in | `VITE_ENABLE_GOOGLE_SIGNIN=true` and the Google provider on in Supabase | Email-link sign-in only |
@@ -223,6 +294,7 @@ When Supabase is configured, the `/api` endpoints accept only signed-in users, s
 - `src/hooks/useTheme.ts`: light/dark mode, remembered in the browser
 - `api/parse-listing.ts`: sends pasted text, screenshots or a link to OpenAI GPT (structured output). Returns rent, fees, deposits, move-in date, scam warning signs and questions to ask. The student checks and edits every field before saving
 - `api/find-listings.ts`: GPT with web search finds rentals advertised now near the school. Only listings whose link appeared in the search results are kept, and each address is located with Google so it gets a map pin and a commute time
+- `api/_demo/northeastern.ts`: the saved real search used in demo mode (no OpenAI key)
 - `src/hooks/useRealListings.ts`: runs the search when the student asks and keeps the results in the browser for a day
 - `api/geocode.ts`, `api/commute.ts`: Google Geocoding and Routes API (transit times for a weekday morning)
 

@@ -154,7 +154,8 @@ function SearchStatus({ state, count, hidden, school, located, needsSignIn, onSe
   );
   if (state.status === "done") return (
     <div className="search-status done">
-      <span>{count ? `${count} real listings found on the web ${ago(state.at!)}${hidden ? `; ${hidden} hidden by your filters (often over budget)` : ""}.` : `No listings found ${ago(state.at!)}.`} Prices can change, so open the original listing before you contact anyone.</span>
+      <span>{state.demo && <strong>Demo mode: saved results from a real search on {new Date(state.at!).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}, because this server has no OpenAI key. </strong>}
+        {count ? `${count} real listings found on the web${state.demo ? "" : " " + ago(state.at!)}${hidden ? `; ${hidden} hidden by your filters (often over budget)` : ""}.` : `No listings found ${ago(state.at!)}.`} Prices can change, so open the original listing before you contact anyone.</span>
       <button className="link-btn" onClick={onSearch}>Search again</button>
     </div>
   );
