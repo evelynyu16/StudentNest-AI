@@ -53,9 +53,7 @@ export function TrackerView({ tracker, prio, mode, setStatus, setNote, remove, s
               {STATUSES.map(s => <option key={s}>{s}</option>)}
             </select>
             <input type="text" placeholder="Add a note, e.g. tour Sat 2pm" value={t.note} aria-label={`Note for ${t.listing.title}`} onChange={e => setNote(t.listing.id, e.target.value)} />
-            <button className="link-btn rm" onClick={() => {
-              if (t.listing.origin !== "pasted" || confirm("Remove this pasted listing? It will be deleted from your account.")) remove(t.listing.id);
-            }}>Remove</button>
+            <button className="link-btn rm" onClick={() => remove(t.listing.id)}>Remove</button>
           </div>
         ))}
       </div>
