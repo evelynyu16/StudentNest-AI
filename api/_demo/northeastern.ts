@@ -1,7 +1,7 @@
 // A real search for listings near Northeastern University, saved on Dec 7, 2026 (GPT web search,
 // 11 listings from Zillow, Apartments.com and Craigslist). Used only when the server has no
 // OPENAI_API_KEY, so the app can be tried without any keys. Prices and availability may have changed.
-// Photos are the listings' own (Craigslist); Google photos and ratings are not stored here.
+// Photos are the listings' own preview images (Zillow, Craigslist); Google photos are not stored here.
 export const DEMO = {
  "searchedAt": "2026-12-07T19:00:00.000Z",
  "school": "Northeastern University, Boston, MA",
@@ -70,6 +70,10 @@ export const DEMO = {
     "lng": -71.08991999999999,
     "hood": "Fenway–Kenmore",
     "city": "Boston, MA"
+   },
+   "photo": {
+    "url": "https://photos.zillowstatic.com/fp/92c126f7cf5f49cb24e3ae238e5e4787-cc_ft_1536.jpg",
+    "credit": "Photo from Zillow"
    }
   },
   {
@@ -134,6 +138,10 @@ export const DEMO = {
     "lng": -71.0917285,
     "hood": "Fenway–Kenmore",
     "city": "Boston, MA"
+   },
+   "photo": {
+    "url": "https://photos.zillowstatic.com/fp/63620c3ad6f6b9a422b32b47e548e190-cc_ft_1536.jpg",
+    "credit": "Photo from Zillow"
    }
   },
   {
@@ -366,6 +374,10 @@ export const DEMO = {
     "lng": -71.11155699999999,
     "hood": "Mission Hill",
     "city": "Boston, MA"
+   },
+   "photo": {
+    "url": "https://photos.zillowstatic.com/fp/849514e71abd0ceb27a6b84855b3ca9a-cc_ft_1536.jpg",
+    "credit": "Photo from Zillow"
    }
   }
  ]
