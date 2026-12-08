@@ -14,8 +14,11 @@ export function estimateMinutes(km: number, mode: Mode) {
   return Math.round(7 + km * 1.3 / 16 * 60);
 }
 
-export function directionsUrl(from: LatLng, to: LatLng, mode: Mode) {
-  return `https://www.google.com/maps/dir/?api=1&origin=${from.lat.toFixed(5)},${from.lng.toFixed(5)}&destination=${to.lat.toFixed(5)},${to.lng.toFixed(5)}&travelmode=${mode}`;
+/** A place for Google Maps links: the address text when we have it (so Maps shows a name, not raw coordinates). */
+export type Place = string | LatLng;
+const enc = (p: Place) => typeof p === "string" ? encodeURIComponent(p) : `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;
+export function directionsUrl(from: Place, to: Place, mode: Mode) {
+  return `https://www.google.com/maps/dir/?api=1&origin=${enc(from)}&destination=${enc(to)}&travelmode=${mode}`;
 }
 export const placeUrl = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 export const pointUrl = (p: LatLng) => `https://www.google.com/maps/search/?api=1&query=${p.lat.toFixed(5)},${p.lng.toFixed(5)}`;

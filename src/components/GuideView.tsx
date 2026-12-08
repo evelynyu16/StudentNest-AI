@@ -12,10 +12,11 @@ interface Feature { icon: string; title: string; intro: string; steps: string[];
 
 const FEATURES: Feature[] = [
   { icon: "🔍", title: "Search around your school",
-    intro: "Find apartments near any school or address, filtered by commute, budget, unit type and move-in date. Every price is all-in per person, so listings with different fees compare fairly.",
+    intro: "Find real apartments advertised right now near any school or address. AI searches Zillow, Apartments.com, Craigslist and other sites, and every price is all-in per person so listings with different fees compare fairly.",
     steps: ["Type your school or an address, or pick a quick chip such as Northeastern.",
+      "Click Search real listings and wait 30 to 60 seconds. Results are kept for a day; click Search again for fresh ones.",
       "Choose how you get to campus (Transit, Walk, Bike) and drag the Max commute and All-in budget sliders.",
-      "Each card shows the price per person and travel time to campus; the map shows where each listing is (the green star is campus)."],
+      "Each card shows the price per person, the travel time to campus and a link to the original listing; the map shows where each one is (the green star is campus)."],
     img: search, alt: "Search page with filters, listing cards and map" },
   { icon: "💵", title: "See the real cost before you commit",
     intro: "Rent is only part of the cost. StudentNest adds up the cash you need on move-in day and gives tips specific to each listing.",
@@ -44,7 +45,7 @@ const FEATURES: Feature[] = [
     steps: ["Scroll down in Tracker to Compare side by side.", "The best value in each row is green."],
     img: compare, alt: "Side-by-side comparison table" },
   { icon: "🔐", title: "Sign in to keep your list everywhere",
-    intro: "Signing in saves your tracker, notes and pasted listings to your account so they follow you across devices. AI pasting and real commute times need sign-in.",
+    intro: "Signing in saves your tracker, notes and pasted listings to your account so they follow you across devices. Searching real listings, AI pasting and real commute times need sign-in.",
     steps: ["Click Sign in in the top right and enter your email.", "Open the link in your inbox on the same device.",
       "Anything you saved before signing in moves into your account."],
     img: signIn, alt: "Sign-in dialog" },

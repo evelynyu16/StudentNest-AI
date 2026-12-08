@@ -31,3 +31,6 @@ export interface ParsedListing {
 export interface PastedImage { media_type: "image/png" | "image/jpeg" | "image/webp" | "image/gif"; data: string }
 export const parseListingApi = (text: string, images: PastedImage[], near?: { short: string; city: string; lat: number; lng: number }) =>
   post<{ parsed: ParsedListing; location: { lat: number; lng: number; hood?: string; city?: string } | null }>("/api/parse-listing", { text, images, near });
+
+export const findListingsApi = (school: { label: string; city: string; lat: number; lng: number }) =>
+  post<{ results: import("./fromWeb").WebResult[]; searchedAt: string }>("/api/find-listings", { school });

@@ -28,7 +28,7 @@ export function PasteDialog({ open, onClose, school, onSave, needsSignIn, onSign
   const [err, setErr] = useState("");
   const [draft, setDraft] = useState<Listing | null>(null);
   const [origStreet, setOrigStreet] = useState("");
-  const anchor = { short: school.short, city: school.city, st: school.st, lat: school.lat, lng: school.lng };
+  const anchor = { short: school.short, city: school.city, st: school.st, lat: school.lat, lng: school.lng, label: school.label };
 
   const reset = () => { setText(""); setImages([]); setDraft(null); setErr(""); setBusy(false); };
   const close = () => { reset(); onClose(); };

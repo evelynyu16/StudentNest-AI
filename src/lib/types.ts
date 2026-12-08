@@ -3,11 +3,11 @@ export type Status = "Interested" | "Contacted" | "Toured" | "Applied";
 export const STATUSES: Status[] = ["Interested", "Contacted", "Toured", "Applied"];
 
 /** Where a listing's commute is measured to (the school it was found near). */
-export interface Anchor { short: string; city: string; st: string; lat: number; lng: number }
+export interface Anchor { short: string; city: string; st: string; lat: number; lng: number; label?: string }
 
 export interface Listing {
   id: string;
-  origin: "sample" | "pasted";
+  origin: "web" | "pasted" | "sample"; // "sample" only in old saved trackers
   title: string;
   street: string;       // street address, or "" when unknown
   hood: string;         // neighborhood, or "" when unknown

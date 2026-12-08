@@ -15,7 +15,7 @@ import { useTracker } from "./hooks/useTracker";
 const illustrative = (v: string): School => ({ known: false, key: "u" + hash(v), name: v, label: v, short: v.slice(0, 25), city: "", st: "", idx: 0.85, hoods: GENERIC_HOODS, places: [], lat: 0, lng: 0, alias: [] });
 const schoolMsgFor = (s: School) => ({
   err: false,
-  text: (s.located ? `Found ${s.label}. ` : "") + `Showing sample listings around ${s.short}. Paste listings you’ve found to add real ones.`,
+  text: (s.located ? `Found ${s.label}. ` : "") + `Search real listings around ${s.short}, or paste ones you’ve found.`,
 });
 
 const viewFromHash = () => location.hash === "#tracker" ? "tracker" : location.hash === "#guide" ? "guide" : "search";
@@ -58,7 +58,7 @@ export function App() {
     } catch {
       if (pending.current !== v) return;
       setSchool(illustrative(v));
-      setSchoolMsg({ err: true, text: `Address lookup isn’t available right now, so “${v}” is shown on an illustrative map with sample listings.` });
+      setSchoolMsg({ err: true, text: `Address lookup isn’t available right now, so “${v}” can’t be searched yet. Try again in a moment.` });
     } finally { if (pending.current === v) pending.current = ""; }
   };
 
@@ -76,7 +76,7 @@ export function App() {
       <header className="top">
         <div className="top-inner">
           <a className="brand" href="#search" aria-label="StudentNest AI home">
-            <svg viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="var(--blue)" /><path d="M6 13.5 13 7.5l7 6V19a1 1 0 0 1-1 1h-3.5v-4h-5v4H7a1 1 0 0 1-1-1z" fill="var(--blue-ink)" /></svg>
+            <img className="brand-logo" src="/favicon.svg" alt="" width={30} height={30} />
             <span className="brand-name">StudentNest</span> <small>Off-campus housing for students</small>
           </a>
           <nav className="nav" aria-label="Main">
@@ -104,7 +104,8 @@ export function App() {
         {t.syncError && <div className="flag" role="alert">{t.syncError}</div>}
         {view === "search" ? (
           <SearchView school={school} schoolMsg={schoolMsg} onSchoolInput={onSchoolInput} onSchoolCommit={onSchoolCommit} onPickSchool={pickSchool}
-            filters={filters} setFilters={setFilters} tracker={t.tracker} onToggleSave={toggleSave} onPaste={openPaste} />
+            filters={filters} setFilters={setFilters} tracker={t.tracker} onToggleSave={toggleSave} onPaste={openPaste}
+            needsSignIn={authEnabled && !user} onSignIn={() => setAuthOpen("Sign in to search real listings and keep them saved.")} />
         ) : view === "guide" ? <GuideView /> : (
           <section>
             <div className="summary"><h1>Your tracker</h1>
