@@ -7,7 +7,7 @@ import type { School } from "../lib/schools";
 import type { Listing } from "../lib/types";
 
 const DAY = 24 * 60 * 60 * 1000;
-interface Saved { at: string; listings: Listing[] }
+interface Saved { at: string; listings: Listing[]; demo?: boolean }
 const keyOf = (s: School) => "studentnest-real:" + s.key;
 function load(s: School): Saved | null {
   try {
@@ -16,7 +16,7 @@ function load(s: School): Saved | null {
   } catch { return null; }
 }
 
-export type SearchState = { status: "idle" | "loading" | "done" | "error"; error?: string; at?: string };
+export type SearchState = { status: "idle" | "loading" | "done" | "error"; error?: string; at?: string; demo?: boolean };
 
 export function useRealListings(school: School) {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -27,7 +27,7 @@ export function useRealListings(school: School) {
     current.current = school.key;
     const v = load(school);
     setListings(v?.listings || []);
-    setState(v ? { status: "done", at: v.at } : { status: "idle" });
+    setState(v ? { status: "done", at: v.at, demo: v.demo } : { status: "idle" });
   }, [school.key]);
 
   const search = useCallback(async () => {
@@ -37,9 +37,9 @@ export function useRealListings(school: School) {
       const r = await findListingsApi({ label: school.label, city: school.city, lat: school.lat, lng: school.lng });
       const anchor = { short: school.short, city: school.city, st: school.st, lat: school.lat, lng: school.lng, label: school.label };
       const ls = r.results.map(x => listingFromWeb(x, anchor));
-      try { localStorage.setItem(keyOf(school), JSON.stringify({ at: r.searchedAt, listings: ls })); } catch { /* storage full or blocked */ }
+      try { localStorage.setItem(keyOf(school), JSON.stringify({ at: r.searchedAt, listings: ls, demo: r.demo })); } catch { /* storage full or blocked */ }
       if (current.current !== key) return;
-      setListings(ls); setState({ status: "done", at: r.searchedAt });
+      setListings(ls); setState({ status: "done", at: r.searchedAt, demo: r.demo });
     } catch (e) {
       if (current.current !== key) return;
       setState({ status: "error", error: (e as Error).message || "The search failed. Try again." });

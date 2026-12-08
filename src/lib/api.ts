@@ -33,4 +33,4 @@ export const parseListingApi = (text: string, images: PastedImage[], near?: { sh
   post<{ parsed: ParsedListing; location: { lat: number; lng: number; hood?: string; city?: string } | null }>("/api/parse-listing", { text, images, near });
 
 export const findListingsApi = (school: { label: string; city: string; lat: number; lng: number }) =>
-  post<{ results: import("./fromWeb").WebResult[]; searchedAt: string }>("/api/find-listings", { school });
+  post<{ results: import("./fromWeb").WebResult[]; searchedAt: string; demo?: boolean }>("/api/find-listings", { school });

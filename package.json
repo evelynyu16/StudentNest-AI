@@ -9,6 +9,9 @@
     "preview": "vite preview",
     "typecheck": "tsc -b"
   },
+  "engines": {
+    "node": ">=20.19"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
     "@vis.gl/react-google-maps": "^1.10.2",
