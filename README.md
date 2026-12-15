@@ -362,6 +362,11 @@ All listings are real: found on the web by the search, or pasted by the student.
 - **Demo mode only has Northeastern.** Without an OpenAI key, searching any other school shows an error that explains this.
 - **Supabase's free plan pauses** after 7 days without use, which turns sign-in off on the live demo until it is restored.
 
+## Design files
+
+- [Progress presentation (PDF)](docs/progress-presentation.pdf): interview findings, the solution concept, the core user flow, the design decisions and the first prototype.
+- [Screenshots](docs/screenshots/) of every main screen, also shown in [Features](#features) above.
+
 ## Evaluation
 
 ### User interviews
