@@ -394,7 +394,39 @@ We held six semi-structured interviews, about 20 minutes each, over Zoom audio, 
 
 ### Usability testing
 
-_To be added: tasks, questions and a summary of results._
+As part of Phase 4, we conducted one round of in-person usability testing on the live StudentNest AI website with five international graduate students who were not members of our team. All were first-time users and used laptops. Three had no prior off-campus rental experience, and two had prior experience.
+
+#### Tasks and results
+
+| Task | Weighted success rate | Median completion time | Average SEQ (out of 7) |
+|---|---:|---:|---:|
+| Find and Cost: find housing near Northeastern within an all-in monthly budget of $1,800 and identify the move-in cost | 90% | 20s | 6.8 |
+| Check It's Real: open the original listing and check the commute to campus | 100% | 20s | 7.0 |
+| Compare and Decide: save three options and choose the best one based on commute | 90% | 30s | 6.4 |
+
+- **Overall weighted task success rate:** 93.33% (13 full successes and 2 partial successes across 15 task attempts; partial success counts as 0.5).
+- **Average Single Ease Question (SEQ):** 6.73/7.
+- **Average System Usability Scale (SUS):** 91.5/100.
+
+#### Key findings
+
+| Issue | Participant feedback or observed behavior | Severity (0–4) |
+|---|---|---:|
+| Lack of property images | P3 suggested that photos would help distinguish housing options. | 2 |
+| Excessive text and clutter | P3 indicated that listings contained too much information. | 2 |
+| Slow search results | P1 waited 30 seconds for results and suggested faster loading. | 2 |
+| Difficulty comparing options | P4 made one error and partially completed Task 3. | 2 |
+
+Participant feedback is paraphrased. A severity rating of 2 indicates a minor usability problem on Nielsen's severity scale.
+
+#### Improvements made
+
+- **Added property images:** housing cards now display photos where available, helping users distinguish listings visually.
+- **Reduced visual clutter:** shortened listing links and moved the detailed rent breakdown into **Cost details**, keeping essential cost and commute information easy to find.
+
+![Updated search page with property images and simplified listing cards](docs/screenshots/01-search.jpg)
+
+Search loading speed and comparison difficulties remain areas for future improvement. Further usability testing is needed to measure the effect of the changes.
 
 ## Reproducibility test
 
