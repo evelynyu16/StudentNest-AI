@@ -386,3 +386,5 @@ a.stars:hover strong{ text-decoration:underline; }
   .price .utype{ display:inline; margin:0 4px 0 0; font-size:12px; }
   .card .actions .links{ margin-left:0; width:100%; }
 }
+.thumb.street .street-pano{ position:absolute; inset:0; pointer-events:none; }
+.thumb.street{ background:var(--mist); }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { APIProvider } from "@vis.gl/react-google-maps";
 import { AuthDialog } from "./components/AuthDialog";
 import { PasteDialog } from "./components/PasteDialog";
 import { GuideView } from "./components/GuideView";
@@ -17,6 +18,9 @@ const schoolMsgFor = (s: School) => ({
   err: false,
   text: (s.located ? `Found ${s.label}. ` : "") + `Search real listings around ${s.short}, or paste ones you’ve found.`,
 });
+
+// One Google Maps loader for the whole app: the map and the Street View pictures on the cards.
+const MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined;
 
 const viewFromHash = () => location.hash === "#tracker" ? "tracker" : location.hash === "#guide" ? "guide" : "search";
 
@@ -77,7 +81,7 @@ export function App() {
   const openPaste = () => setPasteOpen(true);
   const count = Object.keys(t.tracker).length;
 
-  return (
+  const page = (
     <>
       <header className="top">
         <div className="top-inner">
@@ -134,4 +138,5 @@ export function App() {
       {authEnabled && <AuthDialog open={authOpen !== false} onClose={() => setAuthOpen(false)} reason={authOpen || undefined} />}
     </>
   );
+  return MAPS_KEY ? <APIProvider apiKey={MAPS_KEY}>{page}</APIProvider> : page;
 }

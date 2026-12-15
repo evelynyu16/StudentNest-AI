@@ -1,5 +1,5 @@
 // Real Google map when VITE_GOOGLE_MAPS_KEY is set; otherwise the prototype's schematic map.
-import { APIProvider, AdvancedMarker, Map, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
+import { AdvancedMarker, Map, useMap, useMapsLibrary } from "@vis.gl/react-google-maps";
 import { useEffect } from "react";
 import { clamp, fmt, perPerson } from "../lib/format";
 import { toXY } from "../lib/geo";
@@ -30,7 +30,7 @@ function GoogleMapView({ school, list, highlighted, onPick }: Props) {
   // Google only reads colorScheme when the map is created, so remount the map when the theme changes.
   const theme = useTheme();
   return (
-    <APIProvider apiKey={MAPS_KEY!}>
+    <>
       <Map key={school.key + theme} colorScheme={theme === "dark" ? "DARK" : "LIGHT"} defaultCenter={{ lat: school.lat, lng: school.lng }} defaultZoom={13} mapId={MAP_ID}
         gestureHandling="cooperative" style={{ width: "100%", aspectRatio: "7 / 6" }} disableDefaultUI={false} streetViewControl={false}>
         <FitBounds school={school} list={list} />
@@ -43,7 +43,7 @@ function GoogleMapView({ school, list, highlighted, onPick }: Props) {
           </AdvancedMarker>
         ))}
       </Map>
-    </APIProvider>
+    </>
   );
 }
 

@@ -2,23 +2,31 @@
 
 **Live demo: https://studentnest-ai.vercel.app**
 
+**Demo video:** _link will be added after upload_
+
 StudentNest helps university students find off-campus housing: it searches the web for real apartments near their school, shows the true all-in cost of each one, reads listings pasted from anywhere with AI, warns about rental scams, and helps compare options to make a decision.
+
+CS 5340 Human-Computer Interaction, Fall 2026, Team F26_08.
 
 ## Team Members
 
-| Name | GitHub |
-|------|--------|
-| Bo Hu | [`BoHu1122`](https://github.com/BoHu1122) |
-| Fanchao Yu | [`evelynyu16`](https://github.com/evelynyu16) |
-| Na Yin | [`ynbonvayage`](https://github.com/ynbonvayage) |
+| Name | GitHub | Role |
+|------|--------|------|
+| Bo Hu | [`BoHu1122`](https://github.com/BoHu1122) | User research: interviews and synthesis |
+| Fanchao Yu | [`evelynyu16`](https://github.com/evelynyu16) | Solution concept, user flow and design decisions |
+| Na Yin | [`ynbonvayage`](https://github.com/ynbonvayage) | Implementation: frontend, backend, AI features, maps and sign-in |
+
+Each of us also interviewed two participants.
 
 ## Project Description
 
-Finding an off-campus apartment is stressful and time-consuming for many university students. Listings are scattered across many platforms, written in inconsistent formats, and often missing key details such as total cost, lease terms, or commute time. Students new to the city, including transfer and international students who cannot visit in person, also face the risk of rental scams and unfamiliar local rules. Our team is using a human-centered design process to study how students find, compare, and verify apartments, and where that process breaks down.
+Finding an off-campus apartment is stressful and time-consuming for many university students. Listings are scattered across many platforms, written in inconsistent formats, and often missing key details such as total cost, lease terms, or commute time. Students new to the city, including transfer and international students who cannot visit in person, also face the risk of rental scams and unfamiliar local rules.
+
+Through interviews with students, we found that **finding listings is not the hard part; deciding is.** Students struggle to see the real upfront cost, compare options with different details, and judge how long the commute really takes. StudentNest is built around that decision: the tool organizes and compares, and the student checks and decides.
 
 ## Project Status
 
-**This is Phase 1: Research & Planning.** A working prototype is deployed at the link above.
+**Final project.** The app is complete and deployed at the link above. It also runs on your own computer with no accounts or API keys (see [Run it yourself](#run-it-yourself)).
 
 ---
 
@@ -139,6 +147,8 @@ The fastest way to try StudentNest is the **live demo** above. To run it on your
 - npm 10 or newer (comes with Node).
 - Git, and a modern browser (Chrome, Safari, Firefox or Edge).
 
+We tested it with Node 25.2.1 and npm 11.6.2 on macOS.
+
 ### Quick start (no keys)
 
 ```bash
@@ -198,6 +208,29 @@ External services (all optional, see Steps 1–5): Supabase, OpenAI API, Google 
 
 - **Locally with no keys:** no account needed. Sign-in is turned off and everything is saved in the browser.
 - **Live demo:** there are no shared passwords. Click **Sign in**, enter any email address, and open the sign-in link we email you (check spam). Signing in is needed only for the AI search, AI pasting and real commute times.
+
+### Sample data
+
+With no OpenAI key, the search for Northeastern returns a saved real search: [`api/_demo/northeastern.ts`](api/_demo/northeastern.ts) holds 11 listings that the AI search found on Zillow, Apartments.com and Craigslist on Dec 7, 2026, each with its original link. No other sample data is needed.
+
+---
+
+## The task shown in our video
+
+**Task:** *"I'm a Northeastern student. My all-in budget is $1,500 a month and I want a commute under 30 minutes by transit. Find two good options, save them, and see which one StudentNest recommends."*
+
+You can repeat it with the [quick start](#quick-start-no-keys) (no keys). Expected results are for demo mode; on the live demo the AI search finds fresh listings, so the numbers will differ.
+
+| Step | What to do | Expected result |
+|---|---|---|
+| 1 | Open http://localhost:5173. Click the **Northeastern** chip, then **Search real listings**. | A note says **Demo mode: saved results from a real search on Dec 7, 2026**. 11 real listings are found and 8 are shown. |
+| 2 | Keep **Transit** and **Max commute: 30 min**. Drag **All-in budget per person** to **$1,500**. | 3 listings are shown and 8 are hidden by the filters: *3BR on the Riverway* ($1,217 per person), *2BR on Huntington Ave* ($1,350) and *Furnished room sublease* ($1,500), each about 16–17 min by transit (estimated). |
+| 3 | On *3BR on the Riverway*, click **Cost details**. | The monthly price is broken down, and **Cash needed to move in** is $7,300 ($2,433 each). |
+| 4 | Click **Save to tracker** on the first two listings, then open **Tracker** at the top. | The tracker shows 2 apartments as **Interested**. **Best match for you** is *3BR on the Riverway* (100% match) with the reasons why; the next best is *2BR on Huntington Ave* (40%). |
+| 5 | Scroll to **Compare side by side**. | A table compares the two apartments. The best value in each row is green. |
+| 6 | Click **Remove** on one apartment, then **Undo** in the message at the bottom. | The message says *Removed "…"*, and Undo brings the apartment back. |
+
+Also shown in the video (needs the live demo or an OpenAI key): **+ Paste a listing you found** → **Convert with AI** turns a pasted post into a listing, marks estimated fields with a yellow edge, and shows a red scam warning for posts with scam signs.
 
 ---
 
@@ -286,6 +319,21 @@ When Supabase is configured, the `/api` endpoints accept only signed-in users, s
 
 ## How it's built
 
+```mermaid
+flowchart TD
+  B["Browser: React + TypeScript (Vite)"] -->|"fetch /api/..."| F["Serverless functions in api/<br/>(Vercel; Vite runs them locally)"]
+  F -->|"find-listings: search the web"| O["OpenAI GPT + web search"]
+  F -->|"parse-listing: read a pasted post"| O
+  F -->|"geocode, commute"| G["Google Geocoding + Routes API"]
+  B -->|"tracker, notes, priorities"| S["Supabase: Postgres + email sign-in"]
+  B -.->|"signed out"| L["Browser localStorage"]
+```
+
+1. The student picks a school. The browser sends its location to `find-listings`.
+2. GPT with web search returns listings in a fixed schema. Links that weren't in the real search results, or no longer open, are dropped, so the AI can't invent listings.
+3. Each address is located with Google, which gives a map pin and a weekday-morning transit time.
+4. Saved apartments, notes and priorities stay in the browser, or in Supabase after sign-in.
+
 <details>
 <summary>Code structure</summary>
 
@@ -302,3 +350,72 @@ When Supabase is configured, the `/api` endpoints accept only signed-in users, s
 
 All listings are real: found on the web by the search, or pasted by the student. Prices and availability can change, so each card links to the original listing.
 </details>
+
+## Known problems
+
+- **The AI search is slow and can vary.** A search takes 30 to 60 seconds, and the results depend on what web search finds that day.
+- **The AI can misread a post.** Every field can be edited before saving, and estimated fields are marked with a yellow edge.
+- **Listings go stale.** Prices and availability change, so each card links to the original listing to check.
+- **Scam warnings are not a guarantee.** They flag common warning signs; we can't prove a listing is real.
+- **Commute times are estimates** for a weekday morning. Without a Google key they are estimated from distance.
+- **Some cards have no photo** when the listing's site blocks its photos and Street View isn't enabled.
+- **Demo mode only has Northeastern.** Without an OpenAI key, searching any other school shows an error that explains this.
+- **Supabase's free plan pauses** after 7 days without use, which turns sign-in off on the live demo until it is restored.
+
+## Design files
+
+- [Progress presentation (PDF)](docs/progress-presentation.pdf): interview findings, the solution concept, the core user flow, the design decisions and the first prototype.
+- [Screenshots](docs/screenshots/) of every main screen, also shown in [Features](#features) above.
+
+## Evaluation
+
+### User interviews
+
+We held six semi-structured interviews, about 20 minutes each, over Zoom audio, two per teammate. Each participant had one focus, and we asked about real past events, not opinions.
+
+| Code | Focus | Interviewer |
+|---|---|---|
+| P01 | First-time renter | Bo Hu |
+| P02 | International student, searched remotely | Bo Hu |
+| P03 | Searching with roommates | Fanchao Yu |
+| P04 | Limited budget | Fanchao Yu |
+| P05 | Compared many apartments | Na Yin |
+| P06 | Trust and verification | Na Yin |
+
+**What we learned, and what we built because of it:**
+
+| Finding | Participants | Design decision |
+|---|---|---|
+| The upfront cost is hidden: affordable rent turned into a large payment at move-in | P01, P03, P04, P05 | Lead with the all-in cost per person, and show the cash needed to move in |
+| Comparing is manual: browser tabs, screenshots, phone notes, spreadsheets | P01–P05 | Tracker and side-by-side table |
+| Close on a map isn't close: distance hides how long the trip really takes | P02–P05 | Commute time by transit, walk or bike, not distance |
+| A verification badge isn't enough: students want to see where information comes from | P06 | Links to the original listing and Google Maps instead of badges |
+| Roommates have different priorities and repeat the same conversation | P03 | A recommendation from the student's own priorities, with reasons |
+
+### Usability testing
+
+_To be added: tasks, questions and a summary of results._
+
+## Reproducibility test
+
+_To be added: the name of a classmate from another team who ran the project on a different computer using only this README, the date, and any problems we fixed._
+
+## Credits
+
+**Services used by the app**
+- [OpenAI API](https://platform.openai.com) (GPT with web search): finds listings and reads pasted posts.
+- [Google Maps Platform](https://developers.google.com/maps) (Maps JavaScript, Geocoding, Routes, Street View Static): map, addresses, commute times and building photos.
+- [Supabase](https://supabase.com): sign-in and database. [Vercel](https://vercel.com): hosting.
+
+**Open-source libraries** (installed from `package.json`)
+- [React](https://react.dev) 19.3 (MIT), [Vite](https://vite.dev) 8.4 and `@vitejs/plugin-react` (MIT), [TypeScript](https://www.typescriptlang.org) 7.0 (Apache-2.0)
+- [`openai`](https://github.com/openai/openai-node) 7.65 (Apache-2.0), [`zod`](https://zod.dev) 4.6 (MIT)
+- [`@supabase/supabase-js`](https://github.com/supabase/supabase-js) 2.119 (MIT), [`@vis.gl/react-google-maps`](https://github.com/visgl/react-google-maps) 1.10 (MIT)
+- [Public Sans](https://fonts.google.com/specimen/Public+Sans) font (SIL Open Font License), from Google Fonts
+
+**Data**
+- Listings come from the sites they were posted on (Zillow, Apartments.com, Craigslist and others), found by the AI search or pasted by the student. Each card links to its source, and listing photos belong to those sites.
+- Interview participants are anonymized as P01–P06.
+
+**AI tools used to build the project**
+- [Claude Code](https://claude.com/claude-code) (Anthropic) helped write code and documentation. We reviewed, tested and edited everything it produced.
