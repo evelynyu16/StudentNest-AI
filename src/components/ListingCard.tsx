@@ -1,9 +1,12 @@
 import { useState } from "react";
+import { StreetThumb } from "./StreetThumb";
 import type { Commute } from "../hooks/useCommutes";
 import { availText, bedsText, cap, fmt, MODE_TEXT, monthly, moveInCash, perPerson, typeLabel } from "../lib/format";
 import { directionsUrl, placeUrl, pointUrl } from "../lib/geo";
 import { GENERIC_HOODS } from "../lib/schools";
 import type { Listing, Mode } from "../lib/types";
+
+const MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_KEY as string | undefined;
 
 function brokerTip(l: Listing) {
   return l.anchor.st === "MA"
@@ -95,12 +98,18 @@ export function ListingCard({ l, mode, commute, saved, open, highlighted, onSave
 /** The listing's photo, or a plain tile when there is none (or it fails to load). */
 function Thumb({ l }: { l: Listing }) {
   const [broken, setBroken] = useState(false);
-  if (!l.photo || broken) return (
-    <div className="thumb none" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor" /></svg>
-      <span>No photo</span>
-    </div>
-  );
+  if (!l.photo || broken) {
+    const none = (
+      <div className="thumb none" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor" /></svg>
+        <span>No photo</span>
+      </div>
+    );
+    // The site hid its photos: show the building from Street View when the address is located.
+    return MAPS_KEY && l.street && l.lat != null && l.lng != null
+      ? <StreetThumb lat={l.lat} lng={l.lng} title={l.title} fallback={none} />
+      : none;
+  }
   return (
     <figure className="thumb">
       <img src={l.photo.url} alt={`Photo of ${l.title}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
