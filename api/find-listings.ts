@@ -49,6 +49,8 @@ interface Body { school?: { label: string; city?: string; lat: number; lng: numb
 const MODEL = process.env.OPENAI_MODEL || "gpt-5.4-mini";
 const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
   Math.hypot((b.lng - a.lng) * 111.32 * Math.cos(a.lat * Math.PI / 180), (b.lat - a.lat) * 110.57);
+// The AI sometimes adds a citation to a field, like "Zillow ([zillow.com](https://...))": keep only the plain words.
+const plain = (s: string) => s.replace(/\(?\[[^\]]*\]\([^)]*\)\)?/g, "").replace(/\(?https?:\/\/\S+\)?/g, "").replace(/\s+/g, " ").trim();
 const normUrl = (u: string) => { try { const x = new URL(u); return (x.hostname.replace(/^www\./, "") + x.pathname).replace(/\/$/, "").toLowerCase(); } catch { return ""; } };
 
 export async function POST(req: Request) {
@@ -96,6 +98,8 @@ export async function POST(req: Request) {
     const k = normUrl(l.url);
     if (!k || !/^https?:\/\//i.test(l.url) || l.rent <= 0 || byUrl.has(k)) continue;
     if (seen.size && !seen.has(k)) unverified.add(k);
+    l.source = plain(l.source) || new URL(l.url).hostname.replace(/^www\./, "");
+    l.title = plain(l.title) || l.title;
     byUrl.set(k, l);
   }
 
