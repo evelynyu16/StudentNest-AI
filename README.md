@@ -392,6 +392,22 @@ We held six semi-structured interviews, about 20 minutes each, over Zoom audio, 
 | A verification badge isn't enough: students want to see where information comes from | P06 | Links to the original listing and Google Maps instead of badges |
 | Roommates have different priorities and repeat the same conversation | P03 | A recommendation from the student's own priorities, with reasons |
 
+### Heuristic evaluation
+
+Na Yin walked through the live prototype as a student would (pick a school, filter, read the cards, open every link, save, compare) on Dec 3–7, 2026, on a laptop and at phone width, using Nielsen's 10 heuristics. Each problem was rated on Nielsen's severity scale (0 not a problem to 4 catastrophe). All 9 are fixed and live.
+
+| # | Issue | Heuristic | Severity | What we changed |
+|---|---|---|---:|---|
+| 1 | Listings were generated samples, not real apartments | H2 Match with the real world | 4 | Real listings from AI web search |
+| 2 | "Original listing" opened a Google search with no results | H5 Error prevention | 4 | Every card links to its own original post |
+| 3 | Some links were expired Craigslist posts (404) | H9 Error recovery | 3 | The server opens each link first and drops dead posts |
+| 4 | The budget filter hid listings silently, so results looked all-Craigslist | H1 Visibility of system status | 3 | The status line says how many listings the filters hide; results mix at least 3 sites |
+| 5 | With no API key the page said "OPENAI_API_KEY is missing" | H9 Error recovery | 3 | Demo mode: a saved real search, labelled as demo |
+| 6 | Map links sent raw coordinates | H2 Match with the real world | 2 | Map links use the street address |
+| 7 | Past move-in dates showed as dates | H2 Match with the real world | 1 | Past dates show "Available now" |
+| 8 | Removing a saved apartment had no undo | H3 User control and freedom | 2 | Remove shows an Undo bar for 8 seconds |
+| 9 | On phones the search button sat below the map | H6 Recognition over recall | 2 | The search panel moved above the map |
+
 ### Usability testing
 
 As part of Phase 4, we conducted one round of in-person usability testing on the live StudentNest AI website with five international graduate students who were not members of our team. All were first-time users and used laptops. Three had no prior off-campus rental experience, and two had prior experience.
