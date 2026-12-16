@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StreetThumb } from "./StreetThumb";
 import type { Commute } from "../hooks/useCommutes";
-import { availText, bedsText, cap, fmt, MODE_TEXT, monthly, moveInCash, perPerson, typeLabel } from "../lib/format";
+import { availText, bedsText, cap, fmt, MODE_TEXT, monthly, moveInCash, perPerson, plainName, typeLabel } from "../lib/format";
 import { directionsUrl, placeUrl, pointUrl } from "../lib/geo";
 import { GENERIC_HOODS } from "../lib/schools";
 import type { Listing, Mode } from "../lib/types";
@@ -38,7 +38,7 @@ export function ListingCard({ l, mode, commute, saved, open, highlighted, onSave
   const links: [string, string][] = [
     [spot ? placeUrl(spot) : has ? pointUrl({ lat: l.lat!, lng: l.lng! }) : placeUrl(`${l.title}, ${place}`), "View on Google Maps"],
     ...(has ? [[directionsUrl(spot || { lat: l.lat!, lng: l.lng! }, campus, mode), "Route to campus"] as [string, string]] : []),
-    l.url ? [l.url, `Original listing on ${l.source}`] : null,
+    l.url ? [l.url, `Original listing on ${plainName(l.source)}`] : null,
   ].filter(Boolean) as [string, string][];
   const est = new Set((l.estimated || []).map(s => s.toLowerCase()));
 
@@ -88,7 +88,7 @@ export function ListingCard({ l, mode, commute, saved, open, highlighted, onSave
           {l.note && <div className="tip">{l.note}</div>}
           {!!l.questions?.length && <div className="tip"><strong>Ask before you pay</strong><ul className="rec-list">{l.questions.map(q => <li key={q}>{q}</li>)}</ul></div>}
           {!!l.estimated?.length && <div className="meta">Estimated by AI, not stated in the post: {l.estimated.join(", ")}.</div>}
-          <div className="meta">Lease: {l.lease}. Found on {l.source}.</div>
+          <div className="meta">Lease: {l.lease}. Found on {plainName(l.source)}.</div>
         </div>
       )}
     </article>
@@ -113,7 +113,7 @@ function Thumb({ l }: { l: Listing }) {
   return (
     <figure className="thumb">
       <img src={l.photo.url} alt={`Photo of ${l.title}`} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} />
-      <figcaption>{l.photo.credit}</figcaption>
+      <figcaption>{plainName(l.photo.credit)}</figcaption>
     </figure>
   );
 }
