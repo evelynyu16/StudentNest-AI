@@ -430,7 +430,7 @@ Search loading speed and comparison difficulties remain areas for future improve
 
 ## Reproducibility test
 
-_To be added: the name of a classmate from another team who ran the project on a different computer using only this README, the date, and any problems we fixed._
+On Dec 15, 2026, Jiaxin Jia, a classmate from another team, set up and ran the project on a different computer using only this README. It ran without problems, so no fixes were needed.
 
 ## Credits
 
