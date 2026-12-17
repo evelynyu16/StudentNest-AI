@@ -2,7 +2,7 @@
 
 **Live demo: https://studentnest-ai.vercel.app**
 
-**Demo video:** _link will be added after upload_
+**Demo video:** https://drive.google.com/file/d/1nnpnPpdtWzDctGuKf-KNwM3cPkVcXKXZ/view?usp=sharing
 
 StudentNest helps university students find off-campus housing: it searches the web for real apartments near their school, shows the true all-in cost of each one, reads listings pasted from anywhere with AI, warns about rental scams, and helps compare options to make a decision.
 
