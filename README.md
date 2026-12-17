@@ -217,9 +217,9 @@ With no OpenAI key, the search for Northeastern returns a saved real search: [`a
 
 ## The task shown in our video
 
-**Task:** *"I'm a Northeastern student. My all-in budget is $1,500 a month and I want a commute under 30 minutes by transit. Find two good options, save them, and see which one StudentNest recommends."*
+**Task:** *"I'm a Northeastern student at Silicon Valley Campus. My all-in budget is $2,500 a month and I want a commute under 30 minutes by transit. Find three good options, save them, and see which one StudentNest recommends. I also have a listing that I found from the outside source; I have the description; turn it into a listing and save it for comparison "*
 
-You can repeat it with the [quick start](#quick-start-no-keys) (no keys). Expected results are for demo mode; on the live demo the AI search finds fresh listings, so the numbers will differ.
+You can repeat it with the [quick start](#quick-start-no-keys) (no keys). Expected results are for demo mode; on the live demo, the AI search finds fresh listings, so the numbers will differ.
 
 | Step | What to do | Expected result |
 |---|---|---|
