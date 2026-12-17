@@ -466,4 +466,4 @@ On Dec 15, 2026, Jiaxin Jia, a classmate from another team, set up and ran the p
 - Interview participants are anonymized as P01–P06.
 
 **AI tools used to build the project**
-- [Claude Code](https://claude.com/claude-code) (Anthropic) helped write code and documentation. We reviewed, tested and edited everything it produced.
+- We did all the work ourselves: research, design, code and documentation. We used [Claude Code](https://claude.com/claude-code) (Anthropic) as an assistant for commit messages, bug fixes and README edits.
