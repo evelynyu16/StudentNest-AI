@@ -149,7 +149,7 @@ The fastest way to try StudentNest is the **live demo** above. To run it on your
 
 We tested it with Node 25.2.1 and npm 11.6.2 on macOS.
 
-### Quick start (no keys)
+### Quick start
 
 ```bash
 git clone https://github.com/evelynyu16/StudentNest-AI.git
@@ -204,10 +204,10 @@ Installed by `npm install` from `package.json` (exact versions are pinned in `pa
 
 External services (all optional, see Steps 1–5): Supabase, OpenAI API, Google Maps Platform, Vercel.
 
-### Test / demo accounts
+### Test/demo accounts
 
 - **Locally with no keys:** no account needed. Sign-in is turned off and everything is saved in the browser.
-- **Live demo:** there are no shared passwords. Click **Sign in**, enter any email address, and open the sign-in link we email you (check spam). Signing in is needed only for the AI search, AI pasting and real commute times.
+- **Live demo:** Click **Sign in**, enter any email address, and open the sign-in link we email you (check spam). Signing in is needed only for the AI search, AI pasting, and real commute times.
 
 ### Sample data
 
