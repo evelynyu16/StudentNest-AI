@@ -223,7 +223,7 @@ You can repeat it with the [quick start](#quick-start-no-keys) (no keys). Expect
 
 | Step | What to do | Expected result |
 |---|---|---|
-| 1 | Open http://localhost:5173](https://studentnest-ai.vercel.app/). Click the **Northeastern Silicon Valley** tab, then **Search real listings**. | A note says **Demo mode: saved results from a real search on Dec 15, 2026**. 11 real listings are found and shown. |
+| 1 | Open https://studentnest-ai.vercel.app/. Click the **Northeastern Silicon Valley** tab, then **Search real listings**. | A note says **Demo mode: saved results from a real search on Dec 15, 2026**. 11 real listings are found and shown. |
 | 2 | Keep **Transit** and **Max commute: 30 min**. Drag **All-in budget per person** to **$2,500**. | 6 listings are shown, and 5 are hidden by the filters.|
 | 3 | Click **Cost details**. | The monthly price is broken down to monthly rent and estimated utilities and **Cash needed to move in**. |
 | 4 | Click **Save to tracker** on three listings, then copy and pasted a listing that was found on Facebook, used AI to convert this into a listing as well. Save open **Tracker** at the top. | The tracker shows 4 apartments as **Interested**. **Best match for you** will be shown based on the preferences being selected with the reasons. |
