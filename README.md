@@ -223,11 +223,11 @@ You can repeat it with the [quick start](#quick-start-no-keys) (no keys). Expect
 
 | Step | What to do | Expected result |
 |---|---|---|
-| 1 | Open http://localhost:5173. Click the **Northeastern** chip, then **Search real listings**. | A note says **Demo mode: saved results from a real search on Dec 7, 2026**. 11 real listings are found and 8 are shown. |
-| 2 | Keep **Transit** and **Max commute: 30 min**. Drag **All-in budget per person** to **$1,500**. | 3 listings are shown and 8 are hidden by the filters: *3BR on the Riverway* ($1,217 per person), *2BR on Huntington Ave* ($1,350) and *Furnished room sublease* ($1,500), each about 16–17 min by transit (estimated). |
-| 3 | On *3BR on the Riverway*, click **Cost details**. | The monthly price is broken down, and **Cash needed to move in** is $7,300 ($2,433 each). |
-| 4 | Click **Save to tracker** on the first two listings, then open **Tracker** at the top. | The tracker shows 2 apartments as **Interested**. **Best match for you** is *3BR on the Riverway* (100% match) with the reasons why; the next best is *2BR on Huntington Ave* (40%). |
-| 5 | Scroll to **Compare side by side**. | A table compares the two apartments. The best value in each row is green. |
+| 1 | Open http://localhost:5173](https://studentnest-ai.vercel.app/). Click the **Northeastern Silicon Valley** tab, then **Search real listings**. | A note says **Demo mode: saved results from a real search on Dec 15, 2026**. 11 real listings are found and shown. |
+| 2 | Keep **Transit** and **Max commute: 30 min**. Drag **All-in budget per person** to **$2,500**. | 6 listings are shown, and 5 are hidden by the filters.|
+| 3 | Click **Cost details**. | The monthly price is broken down to monthly rent and estimated utilities and **Cash needed to move in**. |
+| 4 | Click **Save to tracker** on three listings, then copy and pasted a listing that was found on Facebook, used AI to convert this into a listing as well. Save open **Tracker** at the top. | The tracker shows 4 apartments as **Interested**. **Best match for you** will be shown based on the preferences being selected with the reasons. |
+| 5 | Scroll to **Compare side by side**. | A table compares the 4 apartments. The best value in each row is green. |
 | 6 | Click **Remove** on one apartment, then **Undo** in the message at the bottom. | The message says *Removed "…"*, and Undo brings the apartment back. |
 
 Also shown in the video (needs the live demo or an OpenAI key): **+ Paste a listing you found** → **Convert with AI** turns a pasted post into a listing, marks estimated fields with a yellow edge, and shows a red scam warning for posts with scam signs.
